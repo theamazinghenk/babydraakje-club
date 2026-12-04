@@ -2,204 +2,224 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Babydraakje Club 🐉</title>
+<meta name="theme-color" content="#bfe8ff">
+<title>Babydraakje Club 2 🐉</title>
 <style>
-  :root{
-    --bg1:#bfe8ff; --bg2:#e8f7ff; --ink:#233;
-  }
+  :root{ --ink:#233; --card:#ffffffdd; }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-  html,body{height:100%;margin:0}
+  html,body{height:100%;margin:0; overscroll-behavior:none}
   body{
-    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
-    background:linear-gradient(180deg,var(--bg1) 0%, var(--bg2) 55%, #d8f3d0 100%);
-    color:var(--ink); overflow:hidden;
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif; color:var(--ink);
+    background:linear-gradient(180deg,#bfe8ff 0%, #e8f7ff 45%, #d8f3d0 100%);
+    overflow:hidden; user-select:none; -webkit-user-select:none;
     display:flex; align-items:center; justify-content:center;
   }
-  #app{
-    width:min(100vw, 520px); height:100dvh; max-height:100dvh;
-    display:flex; flex-direction:column; position:relative;
-  }
-
-  /* ---------- schermen ---------- */
-  .screen{position:absolute; inset:0; display:none; flex-direction:column; padding:10px 12px 12px}
+  body.night{background:linear-gradient(180deg,#16223a 0%, #233355 50%, #2b2340 100%)}
+  body.regen{background:linear-gradient(180deg,#8fa9bd 0%, #c7d8e2 50%, #cfd9cf 100%)}
+  #app{ width:min(100vw,620px); height:100dvh; max-height:100dvh; position:relative; display:flex; flex-direction:column; }
+  .screen{position:absolute; inset:0; display:none; flex-direction:column; padding:8px 10px 10px}
   .screen.on{display:flex}
+  #scStart.on{justify-content:center;gap:2px}
+
+  /* ---------- knoppen ---------- */
+  .btn{font:inherit;font-weight:900;font-size:16px;padding:13px 20px;border-radius:16px;border:none;cursor:pointer;
+       background:#ffd447;color:#4a3500;box-shadow:0 4px 0 #e0b41f;transition:.08s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #e0b41f}
+  .btn.blue{background:#57b8ff;color:#fff;box-shadow:0 4px 0 #2e93dd}
+  .btn.pink{background:#ff8fc4;color:#fff;box-shadow:0 4px 0 #d9679f}
+  .btn.green{background:#67d06a;color:#fff;box-shadow:0 4px 0 #43a447}
+  .btn:disabled{background:#d7dfe6;color:#8b97a3;box-shadow:0 4px 0 #c2ccd5}
 
   /* ---------- start ---------- */
-  .title{
-    text-align:center; font-size:clamp(22px,7vw,34px); font-weight:900;
-    color:#2b4a6f; text-shadow:0 2px 0 #fff, 0 6px 12px rgba(43,74,111,.25);
-    margin:6px 0 2px;
-  }
-  .sub{text-align:center; font-size:clamp(13px,3.6vw,16px); color:#3c5a7a; margin:0 0 8px}
-  .pick{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px auto 10px; width:100%; max-width:420px}
-  .pick .card{
-    background:#fff; border-radius:18px; padding:8px 6px 10px;
-    box-shadow:0 4px 0 #cfe3f2, 0 8px 18px rgba(0,0,0,.08); border:3px solid transparent;
-    display:flex; flex-direction:column; align-items:center; cursor:pointer; transition:.15s;
-  }
-  .pick .card.sel{border-color:#3aa0ff; transform:translateY(-3px) scale(1.03)}
-  .pick .card svg{width:100%; height:auto; max-height:88px}
-  .pick .card span{font-size:13px; font-weight:800; color:#2b4a6f; margin-top:2px}
-  .pick .card.locked{filter:grayscale(.45); opacity:.92}
-  .pick .card .lock{font-size:12.5px; color:#8a4b2a; font-weight:900; background:#ffe9c9; border-radius:10px; padding:2px 8px; margin-top:3px}
-
-  .namebox{display:flex; gap:8px; justify-content:center; align-items:center; margin:6px 0 10px}
-  input[type=text]{
-    font:inherit; font-size:16px; padding:10px 12px; border-radius:14px; border:3px solid #bcd8ee;
-    outline:none; width:58%; text-align:center; background:#fff;
-  }
+  .title{text-align:center;font-size:clamp(21px,6.4vw,32px);font-weight:900;color:#2b4a6f;
+         text-shadow:0 2px 0 #fff,0 6px 12px rgba(43,74,111,.22);margin:6px 0 0}
+  .sub{text-align:center;font-size:clamp(13px,3.7vw,15.5px);color:#2f5578;margin:6px 0 8px;line-height:1.35}
+  .pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin:4px auto 8px;width:100%;max-width:440px}
+  .pick .card{background:#fff;border-radius:16px;padding:4px 3px 6px;box-shadow:0 4px 0 #cfe3f2,0 8px 16px rgba(0,0,0,.07);
+              border:3px solid transparent;display:flex;flex-direction:column;align-items:center;cursor:pointer;transition:.14s;position:relative}
+  .pick .card.sel{border-color:#3aa0ff;transform:translateY(-3px)}
+  .pick .card svg{width:100%;height:auto;max-height:64px}
+  .pick .card b{font-size:12px;color:#2b4a6f;margin-top:1px}
+  .pick .card.locked{opacity:.92;filter:grayscale(.4)}
+  .pick .card .lock{font-size:9.5px;font-weight:900;color:#8a4b2a;background:#ffe9c9;border-radius:9px;padding:1px 5px;margin-top:2px;text-align:center}
+  .pick .card .have{position:absolute;top:3px;right:3px;background:#67d06a;color:#fff;border-radius:50%;width:16px;height:16px;
+                    font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+  .namebox{display:flex;flex-direction:column;gap:5px;align-items:center;margin:2px 0 8px}
+  .namebox label{font-weight:900;color:#2b4a6f;font-size:13.5px}
+  input[type=text]{font:inherit;font-size:16px;padding:9px 12px;border-radius:13px;border:3px solid #bcd8ee;outline:none;width:230px;max-width:80vw;text-align:center;background:#fff}
   input[type=text]:focus{border-color:#3aa0ff}
+  .center{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:9px}
 
-  .btn{
-    font:inherit; font-weight:900; font-size:clamp(15px,4.2vw,18px);
-    padding:12px 18px; border-radius:16px; border:none; cursor:pointer;
-    background:#ffd447; color:#4a3500; box-shadow:0 4px 0 #e0b41f; transition:.1s;
-  }
-  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 #e0b41f}
-  .btn.big{font-size:clamp(17px,5vw,21px); padding:15px 26px}
-  .btn.blue{background:#57b8ff; color:#fff; box-shadow:0 4px 0 #2e93dd}
-  .btn.pink{background:#ff8fc4; color:#fff; box-shadow:0 4px 0 #d9679f}
-  .center{margin:auto; text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px}
-
-  /* ---------- game ---------- */
-  .topbar{display:flex; align-items:center; gap:8px; margin-bottom:4px}
-  .iconbtn{
-    border:none; background:#ffffffcc; border-radius:12px; padding:7px 11px; font-size:16px;
-    font-weight:800; cursor:pointer; box-shadow:0 2px 0 #cfe3f2; color:#2b4a6f;
-  }
+  /* ---------- topbar ---------- */
+  .topbar{display:flex;align-items:center;gap:5px;margin-bottom:5px}
+  .pill{background:var(--card);border-radius:12px;padding:6px 9px;font-weight:900;font-size:13px;color:#2b4a6f;
+        box-shadow:0 2px 0 #cfe3f2;display:flex;align-items:center;gap:3px;white-space:nowrap}
+  .pill.coins{color:#2f7fd0}
   .spacer{flex:1}
-  .hearts{font-weight:900; color:#e04a86; font-size:16px}
+  .iconbtn{border:none;background:var(--card);border-radius:12px;padding:7px 10px;font-size:15px;font-weight:900;cursor:pointer;
+           box-shadow:0 2px 0 #cfe3f2;color:#2b4a6f}
 
-  .money{display:flex; align-items:center; gap:6px; background:#ffffffcc; border-radius:12px; padding:6px 10px; font-weight:900; color:#e04a86}
-
-  .stage{
-    position:relative; flex:1; border-radius:22px; overflow:hidden;
-    background:radial-gradient(circle at 50% 78%, #fff6bf 0%, #ffe680 34%, #ffd84d 34.5%, #ffd84d 100%);
-    box-shadow:inset 0 0 0 4px #fff, 0 8px 22px rgba(0,0,0,.12);
-    display:flex; align-items:flex-end; justify-content:center;
-  }
-  #dragonWrap{position:relative; width:min(76%, 320px); margin-bottom:6%; transition:transform .35s}
-  #dragonWrap svg{width:100%;height:auto;display:block; filter:drop-shadow(0 6px 8px rgba(0,0,0,.15))}
+  /* ---------- stage ---------- */
+  .stage{position:relative;flex:1;min-height:140px;border-radius:20px;overflow:hidden;
+         background:radial-gradient(circle at 50% 80%, #fff6bf 0%, #ffe680 32%, #ffd84d 32.6%, #ffd84d 100%);
+         box-shadow:inset 0 0 0 4px #fff, 0 8px 20px rgba(0,0,0,.10);display:flex;align-items:center;justify-content:center;padding:6px 0}
+  body.night .stage{background:radial-gradient(circle at 50% 80%, #4a5f86 0%, #33456b 32%, #2a3a5c 32.6%, #2a3a5c 100%)}
+  body.regen .stage{background:radial-gradient(circle at 50% 80%, #dfeaf1 0%, #c3d5e0 32%, #a9bcbf 32.6%, #a9bcbf 100%)}
+  #dragonWrap{position:relative;width:min(78%,290px);margin-top:4%;transition:transform .3s;display:flex;justify-content:center}
+  #dragonWrap .grow{width:100%;transition:transform .4s;transform-origin:50% 90%}
+  #dragonWrap svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 8px rgba(0,0,0,.16))}
   #dragonWrap.happy{animation:jump .55s ease}
-  #dragonWrap.sleepy{transform:rotate(-4deg) translateY(6px)}
-  @keyframes jump{
-    0%{transform:translateY(0)} 30%{transform:translateY(-26px) scale(1.03)}
-    55%{transform:translateY(0)} 72%{transform:translateY(-10px)} 100%{transform:translateY(0)}
-  }
+  #dragonWrap.sleepy .grow{transform:rotate(-4deg) translateY(8px)}
+  @keyframes jump{0%{transform:translateY(0)}30%{transform:translateY(-24px) scale(1.03)}55%{transform:translateY(0)}72%{transform:translateY(-9px)}100%{transform:translateY(0)}}
   .bob{animation:bob 2.6s ease-in-out infinite}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-  #speech{
-    position:absolute; top:8px; left:50%; transform:translateX(-50%) scale(.6);
-    background:#fff; border-radius:16px; padding:9px 14px; font-weight:800; color:#2b4a6f;
-    font-size:clamp(13px,3.6vw,16px); max-width:88%; text-align:center;
-    box-shadow:0 6px 14px rgba(0,0,0,.12); opacity:0; transition:.2s; pointer-events:none;
-  }
-  #speech.on{opacity:1; transform:translateX(-50%) scale(1)}
-  .zzz{position:absolute; top:14%; right:14%; font-size:26px; opacity:0}
-  .zzz.on{animation:zzz 2s linear infinite; opacity:1}
-  @keyframes zzz{0%{transform:translateY(0) rotate(-8deg); opacity:.9}100%{transform:translateY(-34px) rotate(8deg); opacity:0}}
-  .sparkle{position:absolute; font-size:20px; pointer-events:none; animation:sp .9s ease-out forwards}
-  @keyframes sp{0%{transform:translateY(0) scale(.6); opacity:1}100%{transform:translateY(-70px) scale(1.3); opacity:0}}
+  .hat{position:absolute;top:-3%;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:clamp(24px,8.5vw,40px);z-index:3;pointer-events:none;
+       filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+  #speech{position:absolute;top:6px;left:50%;transform:translateX(-50%) scale(.6);background:#fff;border-radius:15px;padding:8px 13px;
+          font-weight:800;color:#2b4a6f;font-size:clamp(12.5px,3.5vw,15px);max-width:90%;text-align:center;
+          box-shadow:0 6px 14px rgba(0,0,0,.14);opacity:0;transition:.2s;pointer-events:none;z-index:5}
+  #speech.on{opacity:1;transform:translateX(-50%) scale(1)}
+  .zzz{position:absolute;top:12%;right:12%;font-size:24px;opacity:0;z-index:4}
+  .zzz.on{animation:zzz 2s linear infinite;opacity:1}
+  @keyframes zzz{0%{transform:translateY(0) rotate(-8deg);opacity:.9}100%{transform:translateY(-32px) rotate(8deg);opacity:0}}
+  .sparkle{position:absolute;font-size:19px;pointer-events:none;z-index:6;animation:sp .95s ease-out forwards}
+  @keyframes sp{0%{transform:translateY(0) scale(.6);opacity:1}100%{transform:translateY(-72px) scale(1.35);opacity:0}}
+  .lvlbadge{position:absolute;left:8px;top:8px;background:#2b4a6f;color:#fff;border-radius:11px;padding:3px 9px;font-size:12px;font-weight:900;z-index:4}
 
-  /* meters */
-  .stats{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:8px 0}
-  .stat{background:#ffffffd9; border-radius:14px; padding:6px 9px; box-shadow:0 3px 0 #d6e8f5}
-  .stat .lbl{display:flex; justify-content:space-between; font-size:12.5px; font-weight:800; color:#365a7c; margin-bottom:3px}
-  .bar{height:11px; background:#e5eef6; border-radius:8px; overflow:hidden}
-  .bar i{display:block; height:100%; width:60%; border-radius:8px; transition:width .4s}
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:6px 0 5px}
+  .stat{background:var(--card);border-radius:12px;padding:5px 8px;box-shadow:0 2px 0 #d6e8f5}
+  .stat .lbl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#365a7c;margin-bottom:2px}
+  .bar{height:9px;background:#e5eef6;border-radius:7px;overflow:hidden}
+  .bar i{display:block;height:100%;width:60%;border-radius:7px;transition:width .4s}
   .bar.honger i{background:linear-gradient(90deg,#ffb35c,#ff8a3d)}
   .bar.blij i{background:linear-gradient(90deg,#ff9ecb,#ff5ea8)}
   .bar.energie i{background:linear-gradient(90deg,#8fd0ff,#3aa0ff)}
   .bar.fris i{background:linear-gradient(90deg,#a8e6a1,#4cc94a)}
+  .xpbar{height:7px;background:#e5eef6;border-radius:7px;overflow:hidden;margin-top:2px}
+  .xpbar i{display:block;height:100%;background:linear-gradient(90deg,#ffd447,#ff9f1c);transition:width .4s}
 
-  .actions{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:2px}
-  .act{
-    border:none; background:#fff; border-radius:16px; padding:8px 2px 6px; cursor:pointer;
-    display:flex; flex-direction:column; align-items:center; gap:2px;
-    box-shadow:0 4px 0 #d6e8f5; font:inherit; transition:.1s;
-  }
-  .act:active{transform:translateY(3px); box-shadow:0 1px 0 #d6e8f5}
-  .act .e{font-size:clamp(20px,6vw,26px); line-height:1}
-  .act .t{font-size:clamp(9.5px,2.7vw,11.5px); font-weight:800; color:#365a7c}
+  /* ---------- acties + nav ---------- */
+  .hint{text-align:center;font-size:12px;font-weight:900;color:#365a7c;background:#ffffffcc;border-radius:10px;padding:4px 8px;margin-bottom:5px;box-shadow:0 2px 0 #dfeaf3;min-height:26px;display:flex;align-items:center;justify-content:center}
+  .actions{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  .act{border:none;background:#fff;border-radius:14px;padding:6px 1px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;
+       box-shadow:0 3px 0 #d6e8f5;font:inherit;transition:.08s;min-height:54px}
+  .act:active{transform:translateY(3px);box-shadow:0 1px 0 #d6e8f5}
+  .act .e{font-size:clamp(18px,5.4vw,23px);line-height:1}
+  .act .t{font-size:clamp(9px,2.6vw,11px);font-weight:800;color:#365a7c}
+  .nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:5px}
+  .nav button{border:none;background:#ffffffcc;border-radius:13px;padding:5px 1px 4px;font:inherit;cursor:pointer;
+              display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 3px 0 #cfe3f2;min-height:47px}
+  .nav button .e{font-size:18px;line-height:1}
+  .nav button .t{font-size:9.5px;font-weight:900;color:#365a7c}
+  .nav button.on{background:#57b8ff}
+  .nav button.on .t{color:#fff}
 
-  /* vlinderspel */
-  #minigame{
-    position:absolute; inset:0; background:#0b2b4aee; display:none; border-radius:22px; overflow:hidden;
-    z-index:20;
-  }
-  #minigame.on{display:block}
-  #mgHud{position:absolute; top:10px; left:0; right:0; display:flex; justify-content:space-between; padding:0 14px; color:#fff; font-weight:900; font-size:16px; z-index:3}
-  .vlinder{position:absolute; font-size:34px; cursor:pointer; user-select:none; transition:transform .1s}
-  .vlinder:active{transform:scale(1.3)}
-  #mgEnd{
-    position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
-    gap:10px; color:#fff; text-align:center; z-index:4; background:#0b2b4acc;
-  }
+  /* ---------- sheets ---------- */
+  .sheet{position:absolute;inset:0;background:#00000055;display:none;align-items:flex-end;z-index:40}
+  .sheet.on{display:flex}
+  .sheet .inner{background:#fff;width:100%;max-height:90%;border-radius:20px 20px 0 0;padding:12px 12px 16px;overflow-y:auto;
+                box-shadow:0 -8px 26px rgba(0,0,0,.2);animation:up .22s ease}
+  @keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:translateY(0);opacity:1}}
+  .sheet h3{margin:0 0 8px;font-size:16px;color:#2b4a6f;display:flex;align-items:center;gap:6px}
+  .sheet .x{margin-left:auto;border:none;background:#eef4f9;border-radius:10px;width:30px;height:30px;font-size:15px;font-weight:900;color:#2b4a6f;cursor:pointer}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .row{display:flex;align-items:center;gap:8px;background:#f5f9fd;border-radius:13px;padding:8px 10px;margin-bottom:6px}
+  .row .e{font-size:21px;flex:0 0 auto}
+  .row .txt{flex:1;min-width:0}
+  .row .txt b{display:block;font-size:13.5px;color:#2b4a6f}
+  .row .txt span{font-size:11.5px;color:#6b7f93}
+  .row button{border:none;background:#ffd447;color:#4a3500;font-weight:900;font-size:12.5px;padding:9px 11px;border-radius:11px;
+               box-shadow:0 3px 0 #e0b41f;cursor:pointer;white-space:nowrap;min-height:38px}
+  .row button:disabled{background:#e3e9ef;color:#93a1ad;box-shadow:0 3px 0 #d2dae1}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .chip{border:2px solid #cfe3f2;background:#fff;border-radius:12px;padding:6px 10px;font-weight:900;font-size:12.5px;color:#2b4a6f;cursor:pointer}
+  .chip.on{border-color:#3aa0ff;background:#eaf6ff}
+  .prog{height:8px;background:#e5eef6;border-radius:7px;overflow:hidden;margin-top:4px}
+  .prog i{display:block;height:100%;background:linear-gradient(90deg,#8fd0ff,#3aa0ff)}
+  .prog.done i{background:linear-gradient(90deg,#a8e6a1,#4cc94a)}
+
+  /* ---------- minigame ---------- */
+  #mg{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;background:#0b2b4a}
+  #mg.on{display:flex}
+  #mgTop{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;color:#fff;font-weight:900;font-size:14.5px;gap:6px}
+  #mgTop button{border:none;background:#ffffff2e;color:#fff;border-radius:10px;padding:7px 10px;font-weight:900;font-size:13.5px;cursor:pointer}
+  #mgField{position:relative;flex:1;overflow:hidden}
+  .catch{position:absolute;font-size:31px;cursor:pointer;will-change:transform}
+  #mgEnd{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#fff;
+         text-align:center;background:#0b2b4add;padding:20px;z-index:5}
   #mgEnd.on{display:flex}
+  #mgEnd h2{margin:0;font-size:21px}
+  #mgEnd .gains{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-weight:900;font-size:16px}
 
-  .toast{
-    position:fixed; left:50%; bottom:16%; transform:translateX(-50%) translateY(20px);
-    background:#2b4a6f; color:#fff; padding:10px 18px; border-radius:14px; font-weight:800;
-    opacity:0; transition:.25s; pointer-events:none; z-index:50; font-size:15px;
+  @media (min-width:700px){
+    #dragonWrap{width:min(60%,330px)}
+    .act{min-height:64px}
+    .act .e{font-size:26px}
+    .act .t{font-size:12px}
+    .nav button{min-height:54px}
+    .nav button .t{font-size:10.5px}
+    .nav button .e{font-size:20px}
+    .stat .lbl{font-size:12.5px}
+    .pill{font-size:14px}
+    .hint{font-size:13px}
   }
-  .toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
-
-  @media (max-height:620px){
-    .pick .card svg{max-height:64px}
-    .stats{gap:5px}
-    .stat{padding:4px 8px}
-  }
+  .toast{position:fixed;left:50%;bottom:19%;transform:translateX(-50%) translateY(14px);background:#2b4a6f;color:#fff;
+         padding:10px 16px;border-radius:13px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;z-index:80;font-size:14px;max-width:88vw;text-align:center}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  .levelup{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:70;pointer-events:none}
+  .levelup.on{display:flex}
+  .levelup div{background:#fff;border-radius:20px;padding:16px 24px;font-weight:900;color:#2b4a6f;text-align:center;font-size:18px;
+                box-shadow:0 12px 30px rgba(0,0,0,.25);animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
 <div id="app">
 
-  <!-- ============ START ============ -->
+  <!-- ================ START ================ -->
   <section class="screen on" id="scStart">
-    <div class="title">Babydraakje Club 🐉</div>
-    <p class="sub">Kies je draakje, geef het een naam en zorg goed voor hem!</p>
+    <div class="title">Babydraakje Club 2 🐉</div>
+    <p class="sub">Verzorg je draakjes, speel spelletjes, verdien edelstenen en laat ze groeien!</p>
     <div class="pick" id="pickRow"></div>
-    <div class="namebox" style="flex-direction:column; gap:6px">
-      <label for="nameInput" style="font-weight:900; color:#2b4a6f; font-size:14px">Hoe heet je draakje?</label>
+    <div class="namebox">
+      <label for="nameInput">Hoe heet je draakje?</label>
       <input id="nameInput" type="text" maxlength="14" placeholder="Typ een naam" autocomplete="off">
     </div>
-    <div class="center" style="gap:10px">
-      <button class="btn big" id="btnStart">Spelen maar! ▶</button>
+    <div class="center">
+      <button class="btn" id="btnStart" style="font-size:18px;padding:14px 26px">Spelen maar! ▶</button>
       <button class="iconbtn" id="btnSound">🔊 Geluid aan</button>
     </div>
   </section>
 
-  <!-- ============ SPEL ============ -->
+  <!-- ================ SPEL ================ -->
   <section class="screen" id="scGame">
     <div class="topbar">
-      <button class="iconbtn" id="btnBack" title="Ander draakje">🔄</button>
+      <div class="pill coins"><span id="coinCount">0</span> 💎</div>
+      <div class="pill" id="weatherPill">☀️ Zonnig</div>
+      <div class="pill" id="phasePill">🌞 Dag</div>
       <div class="spacer"></div>
-      <div class="money"><span id="heartCount">0</span> 💗</div>
+      <button class="iconbtn" id="btnHelp">❓</button>
     </div>
 
     <div class="stage" id="stage">
+      <div class="lvlbadge" id="lvlBadge">Lv 1</div>
       <div id="speech"></div>
       <div class="zzz" id="zzz">💤</div>
-      <div id="dragonWrap" class="bob"></div>
-
-      <div id="minigame">
-        <div id="mgHud"><span id="mgTime">15</span><span id="mgScore">0 🦋</span></div>
-        <div id="mgEnd">
-          <div style="font-size:22px;font-weight:900" id="mgTitle">Goed gedaan!</div>
-          <div id="mgResult" style="font-weight:800"></div>
-          <button class="btn" id="mgClose">Klaar</button>
-        </div>
-      </div>
+      <div id="dragonWrap" class="bob"><div class="grow" id="growBox"></div></div>
     </div>
 
     <div class="stats">
-      <div class="stat"><div class="lbl"><span>🍖 Buikje vol</span><span id="vHonger">70</span></div><div class="bar honger"><i id="bHonger"></i></div></div>
+      <div class="stat"><div class="lbl"><span>🍖 Buikje</span><span id="vHonger">70</span></div><div class="bar honger"><i id="bHonger"></i></div></div>
       <div class="stat"><div class="lbl"><span>😊 Blij</span><span id="vBlij">70</span></div><div class="bar blij"><i id="bBlij"></i></div></div>
       <div class="stat"><div class="lbl"><span>⚡ Energie</span><span id="vEnergie">70</span></div><div class="bar energie"><i id="bEnergie"></i></div></div>
       <div class="stat"><div class="lbl"><span>🫧 Fris</span><span id="vFris">70</span></div><div class="bar fris"><i id="bFris"></i></div></div>
+      <div class="stat" style="grid-column:1/3"><div class="lbl"><span>⭐ Level <span id="lvlNum">1</span></span><span id="xpTxt">0 / 20 XP</span></div><div class="xpbar"><i id="bXp"></i></div></div>
     </div>
+
+    <div class="hint" id="hint">😊 Alles gaat goed!</div>
 
     <div class="actions">
       <button class="act" data-act="voer"><span class="e">🍎</span><span class="t">Voeren</span></button>
@@ -208,387 +228,822 @@
       <button class="act" data-act="was"><span class="e">🛁</span><span class="t">Wassen</span></button>
       <button class="act" data-act="slaap"><span class="e">😴</span><span class="t">Slapen</span></button>
     </div>
+
+    <div class="nav" id="nav">
+      <button data-tab="draak" class="on"><span class="e">🏠</span><span class="t">Draak</span></button>
+      <button data-tab="tas"><span class="e">🎒</span><span class="t">Tas</span></button>
+      <button data-tab="wereld"><span class="e">🌍</span><span class="t">Wereld</span></button>
+      <button data-tab="taken"><span class="e">📋</span><span class="t">Taken</span></button>
+      <button data-tab="prijzen"><span class="e">🏆</span><span class="t">Prijzen</span></button>
+    </div>
+
+    <div class="sheet" id="sheetTas"><div class="inner" id="tasBody"></div></div>
+    <div class="sheet" id="sheetWereld"><div class="inner" id="wereldBody"></div></div>
+    <div class="sheet" id="sheetTaken"><div class="inner" id="takenBody"></div></div>
+    <div class="sheet" id="sheetPrijzen"><div class="inner" id="prijzenBody"></div></div>
+    <div class="sheet" id="sheetHelp"><div class="inner" id="helpBody"></div></div>
+    <div class="sheet" id="sheetVoer"><div class="inner" id="voerBody"></div></div>
+
+    <div id="mg">
+      <div id="mgTop">
+        <span id="mgTitle">Spel</span>
+        <span id="mgScore">0</span>
+        <span id="mgTime">15</span>
+        <button id="mgQuit">Stop</button>
+      </div>
+      <div id="mgField"></div>
+      <div id="mgEnd">
+        <h2 id="mgEndTitle">Klaar!</h2>
+        <div class="gains" id="mgGains"></div>
+        <button class="btn green" id="mgAgain">Nog een keer!</button>
+        <button class="btn blue" id="mgDone">Terug naar mijn draak</button>
+      </div>
+    </div>
+
+    <div class="levelup" id="levelup"><div id="levelupTxt">Level up!</div></div>
   </section>
 
   <div class="toast" id="toast"></div>
 </div>
 
 <script>
-/* =================== DRAAKJES =================== */
+/* ===================== DRAAKJES ===================== */
 const DRAGONS = {
-  vlekje: {
-    name:"Vlekje", kleur:"#2f2f3a", buik:"#4a4a58", vleugel:"#3a3a48",
-    spots:true, kuif:"#ff8fc4", ogen:"#fff", unlock:0,
-    lines:["Hoi! Ik ben Vlekje 🐾","Ik heb trek...","Kietel mijn buik maar!","Wauw, jij bent lief!"]
-  },
-  rozie: {
-    name:"Rozie", kleur:"#f2a0c0", buik:"#ffd3e4", vleugel:"#e88ab0",
-    spots:false, kuif:"#ff5ea8", ogen:"#fff", unlock:0,
-    lines:["Hihi, ik ben Rozie!","Zullen we dansen?","Ik ruik naar aardbeien!","Jij bent mijn favoriet!"]
-  },
-  pluisje: {
-    name:"Pluisje", kleur:"#3b3b4d", buik:"#5a5a70", vleugel:"#7b5bd6",
-    spots:false, kuif:"#a679ff", ogen:"#fff", unlock:0, vogel:true,
-    lines:["Piep! Ik ben Pluisje 🪶","Kriebel mijn kuif!","Ik kan al bijna vliegen!","Zing je mee?"]
-  },
-  regenboog: {
-    name:"Regenboogje", kleur:"#7fe0c3", buik:"#c9fff0", vleugel:"#ffd447",
-    spots:true, kuif:"#ff8fc4", ogen:"#fff", unlock:30,
-    lines:["Ik ben uit het ei! 🥚✨","Wauw, een regenboog!","Dank je wel voor 30 hartjes!","Sam en ik zijn vriendjes!"]
-  }
+  vlekje:   { naam:"Vlekje",     kleur:"#2f2f3a", buik:"#4a4a58", vleugel:"#3a3a48", spots:"#ff8fc4", kuif:"#ff8fc4", g:1.00, unlock:null, hint:"Gratis" },
+  rozie:    { naam:"Rozie",      kleur:"#f2a0c0", buik:"#ffd3e4", vleugel:"#e88ab0", spots:null,      kuif:"#ff5ea8", g:0.98, unlock:null, hint:"Gratis" },
+  pluisje:  { naam:"Pluisje",    kleur:"#3b3b4d", buik:"#5a5a70", vleugel:"#7b5bd6", spots:null,      kuif:"#a679ff", g:0.94, vogel:true, unlock:null, hint:"Gratis" },
+  regenboog:{ naam:"Regenboogje",kleur:"#7fe0c3", buik:"#c9fff0", vleugel:"#ffd447", spots:"#ff8fc4", kuif:"#ff8fc4", g:1.02, unlock:{type:"levels", n:6}, hint:"Level 6 samen" },
+  blauwtje: { naam:"Blauwtje",   kleur:"#5aa8f0", buik:"#d3e9ff", vleugel:"#2f7fd0", spots:null,      kuif:"#ffd447", g:1.04, unlock:{type:"games", n:5}, hint:"5 spellen" },
+  goudje:   { naam:"Goudje",     kleur:"#f0c02a", buik:"#fff0a8", vleugel:"#d9a300", spots:"#fff3b3", kuif:"#ff8fc4", g:1.06, unlock:{type:"coins", n:250}, hint:"250 edelstenen" }
+};
+const KEYS = Object.keys(DRAGONS);
+
+const HATS = { geen:{e:"",naam:"Geen",prijs:0}, bloem:{e:"🌸",naam:"Bloemetje",prijs:25},
+               strik:{e:"🎀",naam:"Strikje",prijs:35}, pet:{e:"🧢",naam:"Petje",prijs:45},
+               hoed:{e:"🎩",naam:"Hoge hoed",prijs:80}, kroon:{e:"👑",naam:"Kroontje",prijs:150} };
+
+const FOODS = { bes:{e:"🍓",naam:"Besjes",buik:18,xp:2}, vis:{e:"🐟",naam:"Visje",buik:26,xp:3},
+                taart:{e:"🍰",naam:"Taartje",buik:40,blij:8,xp:5} };
+
+const SPOTS = {
+  bos:{ naam:"Vlinderbos", e:"🌳", title:"Vlinders vangen", emojis:["🦋","🦋","🐝"], motion:"fall",
+        bg:"linear-gradient(180deg,#1d4d2b,#2f7a41)", reward:"bes", rewardPer:2, tijd:15, spawn:520 },
+  meer:{ naam:"Visjesmeer", e:"🌊", title:"Visjes vangen", emojis:["🐟","🐠","🐟"], motion:"rise",
+        bg:"linear-gradient(180deg,#0e3a5c,#166a97)", reward:"vis", rewardPer:3, tijd:15, spawn:640 },
+  grot:{ naam:"Kristalgrot", e:"💎", title:"Kristallen tikken", emojis:["💎","🔮","✨"], motion:"pop",
+        bg:"linear-gradient(180deg,#120d1f,#2b1f45)", reward:"coins", rewardPer:1, tijd:15, spawn:700 }
 };
 
-function dragonSVG(id, opts={}){
-  const d = DRAGONS[id]; const sleep = !!opts.sleep;
-  const eyeY = sleep ? 128 : 122;
-  const eyes = sleep
-    ? `<path d="M112 128 q8 6 16 0" stroke="#1b1b22" stroke-width="4" fill="none" stroke-linecap="round"/>
-       <path d="M164 128 q8 6 16 0" stroke="#1b1b22" stroke-width="4" fill="none" stroke-linecap="round"/>`
-    : `<ellipse cx="120" cy="${eyeY}" rx="10" ry="12" fill="${d.ogen}"/>
-       <ellipse cx="172" cy="${eyeY}" rx="10" ry="12" fill="${d.ogen}"/>
-       <circle cx="122" cy="${eyeY+2}" r="5.6" fill="#1b1b22"/>
-       <circle cx="174" cy="${eyeY+2}" r="5.6" fill="#1b1b22"/>
-       <circle cx="124" cy="${eyeY-1.5}" r="2" fill="#fff"/>
-       <circle cx="176" cy="${eyeY-1.5}" r="2" fill="#fff"/>`;
-
+/* ===================== TEKENEN ===================== */
+function dragonSVG(id, o){
+  o = o || {};
+  const d = DRAGONS[id], sleep = !!o.sleep;
+  const spotCol = d.spots || "#ffffff00";
   const spots = d.spots ? `
-      <circle cx="118" cy="212" r="9" fill="#ff8fc4" opacity=".95"/>
-      <circle cx="168" cy="228" r="7" fill="#ff8fc4" opacity=".95"/>
-      <circle cx="86" cy="240" r="6" fill="#ff8fc4" opacity=".95"/>
-      <circle cx="196" cy="196" r="5.5" fill="#ff8fc4" opacity=".95"/>` : "";
-
-  const birdBeak = d.vogel ? `
-      <path d="M150 146 l-14 9 l14 9 z" fill="#ffb545" stroke="#c98a1f" stroke-width="1.5" stroke-linejoin="round"/>` : "";
-
-  const snout = d.vogel ? "" : `
-      <ellipse cx="146" cy="152" rx="34" ry="24" fill="${d.buik}"/>
-      <circle cx="132" cy="146" r="3.6" fill="#1b1b22" opacity=".7"/>
-      <circle cx="160" cy="146" r="3.6" fill="#1b1b22" opacity=".7"/>
-      <path d="M138 160 q8 7 16 0" stroke="#1b1b22" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-
-  return `
-<svg viewBox="0 0 300 340" aria-label="draakje">
-  <defs>
-    <linearGradient id="body_${id}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${d.kleur}" stop-opacity="1"/>
-      <stop offset="100%" stop-color="${d.kleur}" stop-opacity=".85"/>
-    </linearGradient>
-  </defs>
-
-  <!-- staart -->
-  <path d="M228 250 q46 10 40 -34 q-3 -20 -22 -18 q-14 2 -10 16 q4 12 16 6"
-        fill="none" stroke="${d.kleur}" stroke-width="17" stroke-linecap="round"/>
-  <path d="M262 190 l10 -12 l4 15 z" fill="${d.kuif}"/>
-
-  <!-- vleugel -->
-  <path d="M96 196 q-46 -46 -62 -6 q-8 20 16 30 q-16 14 2 26 q20 12 44 -14 z"
-        fill="${d.vleugel}" opacity=".95"/>
-
-  <!-- lijf -->
-  <ellipse cx="150" cy="238" rx="66" ry="62" fill="url(#body_${id})"/>
-  <ellipse cx="150" cy="252" rx="44" ry="42" fill="${d.buik}" opacity=".85"/>
-
-  <!-- voetjes -->
-  <ellipse cx="122" cy="296" rx="19" ry="11" fill="${d.kleur}"/>
-  <ellipse cx="178" cy="296" rx="19" ry="11" fill="${d.kleur}"/>
-
-  <!-- armpjes -->
-  <ellipse cx="98" cy="248" rx="14" ry="20" fill="${d.kleur}" transform="rotate(-16 98 248)"/>
-  <ellipse cx="202" cy="248" rx="14" ry="20" fill="${d.kleur}" transform="rotate(16 202 248)"/>
-
-  ${spots}
-
-  <!-- hoofd -->
-  <ellipse cx="146" cy="128" rx="66" ry="58" fill="url(#body_${id})"/>
-  ${snout}
-  ${birdBeak}
-
-  <!-- oortjes / hoorns -->
-  <path d="M104 82 q-6 -34 18 -30 q10 22 -4 34 z" fill="${d.kuif}"/>
-  <path d="M188 82 q6 -34 -18 -30 q-10 22 4 34 z" fill="${d.kuif}"/>
-
-  <!-- kuifje -->
-  <path d="M146 62 q-6 -22 8 -26 q8 10 4 24 z" fill="${d.kuif}" opacity=".9"/>
-
-  ${eyes}
-
-  <!-- wangetjes -->
-  <circle cx="104" cy="150" r="9" fill="#ff9ecb" opacity=".55"/>
-  <circle cx="188" cy="150" r="9" fill="#ff9ecb" opacity=".55"/>
-</svg>`;
+    <circle cx="118" cy="212" r="9" fill="${spotCol}" opacity=".95"/>
+    <circle cx="168" cy="228" r="7" fill="${spotCol}" opacity=".95"/>
+    <circle cx="86" cy="240" r="6" fill="${spotCol}" opacity=".95"/>
+    <circle cx="196" cy="196" r="5.5" fill="${spotCol}" opacity=".95"/>` : "";
+  const eyes = sleep
+    ? `<path d="M110 128 q9 7 18 0" stroke="#1b1b22" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+       <path d="M164 128 q9 7 18 0" stroke="#1b1b22" stroke-width="4.2" fill="none" stroke-linecap="round"/>`
+    : `<ellipse cx="120" cy="122" rx="10.5" ry="12.5" fill="#fff"/>
+       <ellipse cx="172" cy="122" rx="10.5" ry="12.5" fill="#fff"/>
+       <circle cx="122" cy="124" r="5.8" fill="#1b1b22"/><circle cx="174" cy="124" r="5.8" fill="#1b1b22"/>
+       <circle cx="124" cy="120.5" r="2.1" fill="#fff"/><circle cx="176" cy="120.5" r="2.1" fill="#fff"/>`;
+  const mouth = d.vogel
+    ? `<path d="M150 146 l-15 9 l15 9 z" fill="#ffb545" stroke="#c98a1f" stroke-width="1.5" stroke-linejoin="round"/>`
+    : `<ellipse cx="146" cy="152" rx="34" ry="24" fill="${d.buik}"/>
+       <circle cx="132" cy="146" r="3.6" fill="#1b1b22" opacity=".7"/>
+       <circle cx="160" cy="146" r="3.6" fill="#1b1b22" opacity=".7"/>
+       <path d="M138 160 q8 7 16 0" stroke="#1b1b22" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  return `<svg viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+    <path d="M228 250 q46 10 40 -34 q-3 -20 -22 -18 q-14 2 -10 16 q4 12 16 6" fill="none" stroke="${d.kleur}" stroke-width="17" stroke-linecap="round"/>
+    <path d="M262 190 l10 -12 l4 15 z" fill="${d.kuif}"/>
+    <path d="M96 196 q-46 -46 -62 -6 q-8 20 16 30 q-16 14 2 26 q20 12 44 -14 z" fill="${d.vleugel}" opacity=".95"/>
+    <ellipse cx="150" cy="238" rx="66" ry="62" fill="${d.kleur}"/>
+    <ellipse cx="150" cy="252" rx="44" ry="42" fill="${d.buik}" opacity=".85"/>
+    <ellipse cx="122" cy="296" rx="19" ry="11" fill="${d.kleur}"/>
+    <ellipse cx="178" cy="296" rx="19" ry="11" fill="${d.kleur}"/>
+    <ellipse cx="98" cy="248" rx="14" ry="20" fill="${d.kleur}" transform="rotate(-16 98 248)"/>
+    <ellipse cx="202" cy="248" rx="14" ry="20" fill="${d.kleur}" transform="rotate(16 202 248)"/>
+    ${spots}
+    <ellipse cx="146" cy="128" rx="66" ry="58" fill="${d.kleur}"/>
+    ${mouth}
+    <path d="M104 82 q-6 -34 18 -30 q10 22 -4 34 z" fill="${d.kuif}"/>
+    <path d="M188 82 q6 -34 -18 -30 q-10 22 4 34 z" fill="${d.kuif}"/>
+    <path d="M146 62 q-6 -22 8 -26 q8 10 4 24 z" fill="${d.kuif}" opacity=".9"/>
+    ${eyes}
+    <circle cx="104" cy="150" r="9" fill="#ff9ecb" opacity=".55"/>
+    <circle cx="188" cy="150" r="9" fill="#ff9ecb" opacity=".55"/>
+  </svg>`;
 }
 
-/* =================== STATE =================== */
-const SAVE_KEY = "babydraakje_v1";
-let S = {
-  dragon:"vlekje", naam:"Vlekje",
-  honger:70, blij:70, energie:70, fris:70,
-  hearts:0, sound:true, unlocked:{regenboog:false}
-};
-let sleepMode=false, tickTimer=null, sleepingInterval=null;
+/* ===================== STATE ===================== */
+const SAVE = "babydraakje2";
+const LEVELS = [20,50,100,170,260,380,520,700,900,1150,1450,1800];
+let S = null, sleepMode=false, tick=null, sleepTick=null;
 
+function newDragon(key){
+  return { naam:DRAGONS[key].naam, honger:70, blij:70, energie:70, fris:70, xp:0, level:1, hoed:"geen" };
+}
+function freshState(){
+  return {
+    v:2, coins:20, active:"vlekje",
+    dragons:{ vlekje:newDragon("vlekje"), rozie:newDragon("rozie"), pluisje:newDragon("pluisje") },
+    tas:{ bes:3, vis:1, taart:0 },
+    zeep:1, speeltje:false, hats:{ geen:true },
+    garden:[{plantedAt:null,readyAt:null},{plantedAt:null,readyAt:null}],
+    tasks:{ voer:{p:0,t:3,claim:false}, spel:{p:0,t:2,claim:false}, was:{p:0,t:2,claim:false}, oogst:{p:0,t:2,claim:false} },
+    ach:{}, gamesPlayed:0, playedSpots:{}, harvests:0,
+    weather:"zonnig", phase:0, day:1, lastSeen:Date.now(), sound:true
+  };
+}
 function load(){
   try{
-    const raw = localStorage.getItem(SAVE_KEY);
-    if(raw){ const o=JSON.parse(raw); S = Object.assign(S,o); }
-  }catch(e){}
-  if(!S.unlocked) S.unlocked={regenboog:false};
+    const raw = localStorage.getItem(SAVE);
+    if(!raw) return false;
+    const o = JSON.parse(raw);
+    S = Object.assign(freshState(), o);
+    S.dragons = Object.assign({}, o.dragons || {});
+    KEYS.forEach(k=>{ if(!S.dragons[k]) delete S.dragons[k]; });
+    if(!S.dragons.vlekje) S.dragons.vlekje=newDragon("vlekje");
+    S.tas = Object.assign({bes:0,vis:0,taart:0}, o.tas||{});
+    S.tasks = Object.assign(freshState().tasks, o.tasks||{});
+    if(!S.hats) S.hats={geen:true};
+    return true;
+  }catch(e){ return false; }
 }
-function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+function save(){ try{ localStorage.setItem(SAVE, JSON.stringify(S)); }catch(e){} }
+const D = function(){ return S.dragons[S.active]; };
+const hasDragon = function(k){ return !!S.dragons[k]; };
 
-/* =================== GELUID =================== */
+/* ===================== GELUID ===================== */
 let AC=null;
-function beep(freq=660, dur=.09, type="sine", vol=.15){
-  if(!S.sound) return;
+function beep(f,d,type,vol){
+  f=f||660; d=d||.09; type=type||"sine"; vol=vol||.13;
+  if(!S || !S.sound) return;
   try{
     AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended") AC.resume();
     const o=AC.createOscillator(), g=AC.createGain();
-    o.type=type; o.frequency.value=freq;
-    g.gain.value=vol;
+    o.type=type; o.frequency.value=f; g.gain.value=vol;
     o.connect(g); g.connect(AC.destination);
     const t=AC.currentTime;
-    g.gain.setValueAtTime(vol,t);
-    g.gain.exponentialRampToValueAtTime(.001,t+dur);
-    o.start(t); o.stop(t+dur+.02);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.start(t); o.stop(t+d+.02);
   }catch(e){}
 }
-function happySound(){ beep(740,.08); setTimeout(()=>beep(980,.1),80); }
-function eatSound(){ beep(420,.07,"triangle"); setTimeout(()=>beep(560,.07,"triangle"),70); }
+function sHappy(){ beep(760,.08); setTimeout(function(){beep(1000,.1);},80); }
+function sEat(){ beep(420,.07,"triangle"); setTimeout(function(){beep(560,.07,"triangle");},70); }
+function sCoin(){ beep(880,.06,"square",.1); setTimeout(function(){beep(1180,.08,"square",.1);},60); }
+function sLevel(){ beep(660,.1); setTimeout(function(){beep(880,.1);},110); setTimeout(function(){beep(1180,.16);},220); }
 
-/* =================== UI =================== */
-const $ = s=>document.querySelector(s);
-const elPick=$("#pickRow"), elName=$("#nameInput");
-
-function renderPick(){
-  elPick.innerHTML = Object.keys(DRAGONS).map(id=>{
-    const d=DRAGONS[id];
-    const locked = d.unlock>0 && !S.unlocked.regenboog;
-    return `<div class="card ${S.dragon===id?'sel':''} ${locked?'locked':''}" data-id="${id}">
-      ${dragonSVG(id)}
-      <span>${d.name}</span>
-      ${locked?`<span class="lock">🔒 ${d.unlock} 💗</span>`:""}
-    </div>`;
-  }).join("");
-  elPick.querySelectorAll(".card").forEach(c=>{
-    c.onclick=()=>{
-      const id=c.dataset.id, d=DRAGONS[id];
-      if(d.unlock>0 && !S.unlocked.regenboog){ toast(`Nog ${d.unlock-S.hearts} hartjes sparen 💗`); beep(300,.12,"square",.1); return; }
-      S.dragon=id; S.naam=d.name; elName.value=d.name;
-      renderPick(); beep(700,.07);
-    };
-  });
-}
-
-function toast(msg){
+/* ===================== HELPERS ===================== */
+const $ = function(s){ return document.querySelector(s); };
+const $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+function clamp(v){ return Math.max(0,Math.min(100,v)); }
+function toast(msg,ms){
   const t=$("#toast"); t.textContent=msg; t.classList.add("on");
-  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1800);
+  clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("on");}, ms||1900);
 }
-
 function say(txt){
   const s=$("#speech"); s.textContent=txt; s.classList.add("on");
-  clearTimeout(s._h); s._h=setTimeout(()=>s.classList.remove("on"),2600);
+  clearTimeout(s._h); s._h=setTimeout(function(){s.classList.remove("on");},2600);
 }
-
-function sparkles(n=5){
-  const stage=$("#stage");
+function sparkles(n){
+  n=n||5;
+  const st=$("#stage");
   for(let i=0;i<n;i++){
     const s=document.createElement("div");
     s.className="sparkle";
     s.textContent=["✨","💗","⭐","🌟"][Math.floor(Math.random()*4)];
-    s.style.left=(20+Math.random()*60)+"%";
-    s.style.bottom=(20+Math.random()*40)+"%";
-    s.style.animationDelay=(Math.random()*.25)+"s";
-    stage.appendChild(s);
-    setTimeout(()=>s.remove(),1200);
+    s.style.left=(18+Math.random()*64)+"%"; s.style.bottom=(18+Math.random()*42)+"%";
+    s.style.animationDelay=(Math.random()*.22)+"s";
+    st.appendChild(s); (function(el){ setTimeout(function(){el.remove();},1250); })(s);
   }
 }
+function xpNeeded(lvl){ return LEVELS[Math.min(lvl-1, LEVELS.length-1)]; }
 
-function drawDragon(){
-  $("#dragonWrap").innerHTML = dragonSVG(S.dragon,{sleep:sleepMode});
-  $("#zzz").classList.toggle("on",sleepMode);
-  $("#dragonWrap").classList.toggle("sleepy",sleepMode);
-  if(!sleepMode) $("#dragonWrap").classList.add("bob");
-  else $("#dragonWrap").classList.remove("bob");
+/* ===================== XP ===================== */
+function addXp(n){
+  const d=D(); d.xp += n;
+  let ups=0;
+  while(d.level < 12 && d.xp >= xpNeeded(d.level)){ d.xp -= xpNeeded(d.level); d.level++; ups++; }
+  if(ups){
+    sLevel(); sparkles(9);
+    $("#levelupTxt").textContent = "Level "+d.level+"! 🎉";
+    const lu=$("#levelup"); lu.classList.add("on"); setTimeout(function(){lu.classList.remove("on");},1600);
+    toast("🎉 "+d.naam+" is nu level "+d.level+"!");
+    renderDragon();
+  }
+  updateStats(); save(); checkUnlocks(); checkAch();
 }
 
-function clamp(v){ return Math.max(0, Math.min(100, v)); }
+/* ===================== UNLOCKS ===================== */
+function totalLevels(){
+  return KEYS.reduce(function(s,k){ return s + (S.dragons[k]?S.dragons[k].level:0); }, 0);
+}
+function isUnlocked(k){
+  const u = DRAGONS[k].unlock; if(!u) return true;
+  if(u.type==="levels") return totalLevels() >= u.n;
+  if(u.type==="games")  return S.gamesPlayed >= u.n;
+  if(u.type==="coins")  return S.coins >= u.n;
+  return false;
+}
+function checkUnlocks(){
+  KEYS.forEach(function(k){
+    if(!hasDragon(k) && isUnlocked(k)){
+      S.dragons[k]=newDragon(k); save();
+      toast("🥚 Er is een ei uitgekomen: "+DRAGONS[k].naam+" is er!");
+      sLevel(); sparkles(10); renderPick(); checkAch();
+    }
+  });
+}
+
+/* ===================== RENDER ===================== */
+function renderPick(){
+  $("#pickRow").innerHTML = KEYS.map(function(k){
+    const d=DRAGONS[k], owned=hasDragon(k);
+    return '<div class="card '+(S.active===k?'sel':'')+(owned?'':' locked')+'" data-id="'+k+'">'
+      + (owned?'<div class="have">✓</div>':'')
+      + dragonSVG(k)
+      + '<b>'+d.naam+'</b>'
+      + (owned?'':'<span class="lock">🔒 '+d.hint+'</span>')
+      + '</div>';
+  }).join("");
+  $$("#pickRow .card").forEach(function(c){
+    c.onclick=function(){
+      const k=c.dataset.id;
+      if(!hasDragon(k)){
+        if(!isUnlocked(k)){ toast("Nog niet vrij: "+DRAGONS[k].hint); beep(300,.12,"square",.09); return; }
+        S.dragons[k]=newDragon(k); save(); checkAch();
+      }
+      S.active=k; save(); renderPick();
+      $("#nameInput").value=S.dragons[k].naam;
+      beep(700,.07); sparkles(3);
+    };
+  });
+}
+
+function renderDragon(){
+  const d=D();
+  $("#growBox").innerHTML = dragonSVG(S.active,{sleep:sleepMode});
+  const scale = DRAGONS[S.active].g * (1 + (d.level-1)*0.028);
+  $("#growBox").style.transform = "scale("+Math.min(scale,1.3)+")";
+  const wrap=$("#dragonWrap");
+  wrap.classList.toggle("sleepy",sleepMode);
+  wrap.classList.toggle("bob",!sleepMode);
+  $("#zzz").classList.toggle("on",sleepMode);
+  const old=wrap.querySelector(".hat"); if(old) old.remove();
+  if(d.hoed && HATS[d.hoed] && HATS[d.hoed].e){
+    const h=document.createElement("div"); h.className="hat"; h.textContent=HATS[d.hoed].e;
+    wrap.appendChild(h);
+  }
+  $("#lvlBadge").textContent = "Lv "+d.level;
+}
+
+function weatherLabel(){
+  const m={zonnig:"☀️ Zonnig", bewolkt:"☁️ Bewolkt", regen:"🌧️ Regen", wind:"💨 Wind"};
+  return m[S.weather]||"☀️ Zonnig";
+}
+function phaseLabel(){
+  const p=S.phase;
+  if(p<55) return "🌞 Dag";
+  if(p<72) return "🌇 Avond";
+  if(p<92) return "🌙 Nacht";
+  return "🌅 Ochtend";
+}
+function isNight(){ return S.phase>=55 && S.phase<92; }
 
 function updateStats(){
-  ["honger","blij","energie","fris"].forEach(k=>{
-    const v=Math.round(clamp(S[k]));
-    const cap=k.charAt(0).toUpperCase()+k.slice(1);
-    $("#v"+cap).textContent=v;
-    $("#b"+cap).style.width=v+"%";
+  const d=D();
+  ["honger","blij","energie","fris"].forEach(function(k){
+    const v=Math.round(clamp(d[k])), cap=k.charAt(0).toUpperCase()+k.slice(1);
+    const el=$("#v"+cap); if(el){ el.textContent=v; $("#b"+cap).style.width=v+"%"; }
   });
-  $("#heartCount").textContent=S.hearts;
+  $("#coinCount").textContent=S.coins;
+  $("#lvlNum").textContent=d.level;
+  const need=xpNeeded(d.level);
+  $("#xpTxt").textContent = d.level>=12 ? "MAX!" : (d.xp+" / "+need+" XP");
+  $("#bXp").style.width = d.level>=12 ? "100%" : Math.min(100,(d.xp/need)*100)+"%";
+  $("#weatherPill").textContent = weatherLabel();
+  $("#phasePill").textContent = phaseLabel();
+  const hint = $("#hint");
+  if(hint){
+    let t;
+    if(d.honger<40) t="🍎 Je draakje heeft honger";
+    else if(d.energie<25) t="😴 Laat je draakje even slapen";
+    else if(d.fris<40) t="🛁 Tijd voor een wasje";
+    else if(d.blij<40) t="🦋 Ga samen spelen";
+    else if(S.coins>=25) t="🎒 Er is iets leuks in de winkel!";
+    else t="😊 Alles gaat goed!";
+    if(hint.textContent!==t) hint.textContent=t;
+  }
 }
 
+/* ===================== ACTIES ===================== */
+function act(what){
+  const d=D();
+  if(sleepMode && what!=="slaap"){ say("Sssst... ik slaap 😴"); return; }
+  if(what==="voer"){ openVoer(); return; }
+  if(what==="speel"){ openWereld(); return; }
+  if(what==="aai"){
+    d.blij=clamp(d.blij+12); d.energie=clamp(d.energie+2);
+    beep(820,.09); happy();
+    say(["Prrr... 🥰","Dat kietelt!","Hou me maar vast!","Jij bent lief!"][Math.floor(Math.random()*4)]);
+    addXp(1);
+  }
+  if(what==="was"){
+    const soap = S.zeep>0;
+    if(d.fris>=98){ say("Ik ben al schoon! 🫧"); return; }
+    if(soap){ S.zeep--; d.fris=clamp(d.fris+34); d.blij=clamp(d.blij+8); say("Spetter spetter met zeep! 🫧"); }
+    else { d.fris=clamp(d.fris+13); say("Even afspoelen... 🚿 (met zeep werkt beter!)"); }
+    d.energie=clamp(d.energie-2);
+    beep(600,.07,"triangle"); setTimeout(function(){beep(760,.07,"triangle");},80);
+    sparkles(6); addXp(2); taskProgress("was");
+  }
+  if(what==="slaap"){ toggleSleep(); return; }
+  updateStats(); save(); checkAch();
+}
 function happy(){
-  const w=$("#dragonWrap"); w.classList.remove("happy");
-  void w.offsetWidth; w.classList.add("happy");
+  const w=$("#dragonWrap"); w.classList.remove("happy"); void w.offsetWidth; w.classList.add("happy");
   sparkles(4);
 }
-
-/* =================== ACTIES =================== */
-function act(what){
-  if(sleepMode && what!=="slaap"){ say("Sssst... ik slaap 😴"); return; }
-  switch(what){
-    case "voer":
-      if(S.honger>=98){ say("Ik zit al vol! 🍎"); break; }
-      S.honger=clamp(S.honger+26); S.fris=clamp(S.fris-4); S.blij=clamp(S.blij+5);
-      eatSound(); happy(); say(["Nom nom nom!","Lekker! 🍎","Meer, meer!","Mjam!"][Math.floor(Math.random()*4)]);
-      break;
-    case "speel":
-      if(S.energie<18){ say("Ik ben te moe... 😴"); beep(300,.1,"square",.1); break; }
-      openMinigame(); return;
-    case "aai":
-      S.blij=clamp(S.blij+16); S.energie=clamp(S.energie+3);
-      beep(820,.09); happy(); say(["Prrr... 🥰","Dat kietelt!","Hou me maar vast!","Jij bent lief!"][Math.floor(Math.random()*4)]);
-      break;
-    case "was":
-      if(S.fris>=98){ say("Ik ben al schoon! 🫧"); break; }
-      S.fris=clamp(S.fris+30); S.blij=clamp(S.blij+6); S.energie=clamp(S.energie-3);
-      beep(600,.07,"triangle"); setTimeout(()=>beep(760,.07,"triangle"),80);
-      sparkles(6); say("Spetter spetter! 🫧");
-      break;
-    case "slaap":
-      toggleSleep(); return;
-  }
-  updateStats(); save();
-}
-
 function toggleSleep(){
+  const d=D();
   sleepMode=!sleepMode;
   if(sleepMode){
-    say("Lekker slapen... 💤"); beep(420,.14,"sine",.1);
-    sleepingInterval=setInterval(()=>{
-      S.energie=clamp(S.energie+3.2); S.honger=clamp(S.honger-1.2); S.fris=clamp(S.fris-0.5);
+    say(isNight()?"Welterusten... 💤":"Even een dutje... 💤"); beep(420,.14,"sine",.1);
+    clearInterval(sleepTick);
+    sleepTick=setInterval(function(){
+      const bonus = isNight()?4.6:3.2;
+      d.energie=clamp(d.energie+bonus); d.honger=clamp(d.honger-1.0); d.fris=clamp(d.fris-0.4);
       updateStats(); save();
-      if(S.energie>=100){ toggleSleep(); say("Ik ben weer wakker! ⚡"); }
+      if(d.energie>=100){ toggleSleep(); say("Ik ben weer wakker! ⚡"); addXp(3); }
     },900);
   }else{
-    clearInterval(sleepingInterval); sleepingInterval=null;
-    say("Goedemorgen! ☀️"); beep(680,.09);
+    clearInterval(sleepTick); sleepTick=null;
+    say("Goedemorgen! ☀️"); beep(680,.09); addXp(1);
   }
-  drawDragon();
+  renderDragon();
 }
 
-/* =================== VLINDERSPEL =================== */
-let mg={t:0,score:0,timer:null,spawner:null};
-function openMinigame(){
-  const box=$("#minigame"); box.classList.add("on"); $("#mgEnd").classList.remove("on");
-  mg.time=15; mg.score=0;
-  $("#mgTime").textContent=mg.time; $("#mgScore").textContent="0 🦋";
-  box.querySelectorAll(".vlinder").forEach(v=>v.remove());
-  mg.timer=setInterval(()=>{
-    mg.time--; $("#mgTime").textContent=mg.time;
-    if(mg.time<=0) endMinigame();
-  },1000);
-  mg.spawner=setInterval(spawnVlinder,520);
-  spawnVlinder(); spawnVlinder();
-}
-function spawnVlinder(){
-  const box=$("#minigame");
-  if(!box.classList.contains("on")) return;
-  const v=document.createElement("div");
-  v.className="vlinder";
-  v.textContent=Math.random()<.75?"🦋":"🐝";
-  const w=box.clientWidth||400;
-  v.style.left=(8+Math.random()*(w-60))+"px";
-  v.style.top="-40px";
-  box.appendChild(v);
-  const dur=2400+Math.random()*1600;
-  const anim=v.animate([
-    {transform:"translateY(0) rotate(0deg)"},
-    {transform:`translateY(${(box.clientHeight||600)+80}px) rotate(${Math.random()*40-20}deg)`}
-  ],{duration:dur, easing:"linear"});
-  anim.onfinish=()=>v.remove();
-  v.addEventListener("pointerdown",ev=>{
-    ev.preventDefault();
-    mg.score++; $("#mgScore").textContent=mg.score+" 🦋";
-    beep(880+Math.random()*200,.06);
-    v.textContent="✨"; v.style.transition="transform .2s, opacity .2s";
-    v.style.transform="scale(1.8)"; v.style.opacity="0";
-    setTimeout(()=>v.remove(),200);
+/* ===================== VOEREN ===================== */
+function openVoer(){
+  const d=D();
+  const rows = Object.keys(FOODS).map(function(k){
+    const f=FOODS[k], n=S.tas[k]||0;
+    return '<div class="row"><span class="e">'+f.e+'</span><div class="txt"><b>'+f.naam+' ('+n+')</b>'
+      + '<span>+'+f.buik+' buikje'+(f.blij?', +'+f.blij+' blij':'')+'</span></div>'
+      + '<button data-voer="'+k+'"'+(n>0?'':' disabled')+'>Geven</button></div>';
+  }).join("");
+  $("#voerBody").innerHTML = '<h3>🍽️ Wat geef je '+d.naam+'?<button class="x" data-close>✕</button></h3>'
+    + rows
+    + '<p style="font-size:12.5px;color:#6b7f93;margin:10px 0 0">Geen eten? Speel 🦋 of oogst 🍓 in je tuin (Wereld).</p>';
+  openSheet("sheetVoer");
+  $$("#voerBody [data-voer]").forEach(function(b){
+    b.onclick=function(){
+      const k=b.dataset.voer;
+      if((S.tas[k]||0)<=0) return;
+      S.tas[k]--;
+      const f=FOODS[k];
+      d.honger=clamp(d.honger+f.buik);
+      if(f.blij) d.blij=clamp(d.blij+f.blij);
+      d.fris=clamp(d.fris-3);
+      sEat(); happy();
+      say(["Nom nom nom!","Lekker!","Meer, meer!","Mjam!"][Math.floor(Math.random()*4)]);
+      addXp(f.xp||2); taskProgress("voer");
+      updateStats(); save(); closeSheets();
+      toast(f.e+" "+f.naam+" gegeven!");
+    };
   });
 }
-function endMinigame(){
-  clearInterval(mg.timer); clearInterval(mg.spawner);
-  $("#minigame").querySelectorAll(".vlinder").forEach(v=>v.remove());
-  // resultaat
-  const caught=mg.score;
-  S.blij=clamp(S.blij+caught*4+8);
-  S.energie=clamp(S.energie-12);
-  S.honger=clamp(S.honger-5);
-  S.hearts+=Math.max(1,Math.round(caught/2));
-  if(S.hearts>=DRAGONS.regenboog.unlock && !S.unlocked.regenboog){
-    S.unlocked.regenboog=true;
-    toast("🥚 Er is een ei uitgekomen! Regenboogje is er nu!");
-    beep(700,.1); setTimeout(()=>beep(900,.1),120); setTimeout(()=>beep(1200,.16),240);
+
+/* ===================== SHEETS ===================== */
+function openSheet(id){
+  closeSheets();
+  $("#"+id).classList.add("on");
+  $$("#"+id+" [data-close]").forEach(function(b){ b.onclick=closeSheets; });
+}
+function closeSheets(){
+  $$(".sheet").forEach(function(s){ s.classList.remove("on"); });
+  $$("#nav button").forEach(function(b){ b.classList.toggle("on", b.dataset.tab==="draak"); });
+}
+
+/* ===================== TAS + WINKEL ===================== */
+const SHOP = [
+  {id:"bes",  e:"🍓", naam:"3 besjes",      prijs:6,   type:"food", key:"bes", n:3, desc:"Voer: +18 buikje"},
+  {id:"vis",  e:"🐟", naam:"2 visjes",      prijs:9,   type:"food", key:"vis", n:2, desc:"Voer: +26 buikje"},
+  {id:"taart",e:"🍰", naam:"Taartje",       prijs:14,  type:"food", key:"taart", n:1, desc:"Voer: +40 buikje, +8 blij"},
+  {id:"zeep", e:"🧼", naam:"3 stukjes zeep", prijs:7,   type:"zeep", n:3, desc:"Wassen werkt 3× extra goed"},
+  {id:"bal",  e:"🎾", naam:"Speeltje",      prijs:22,  type:"permanent", desc:"Spellen geven 50% meer blij"},
+  {id:"bloem",e:"🌸", naam:"Bloemetje",     prijs:25,  type:"hat", key:"bloem", desc:"Hoedje voor je draakje"},
+  {id:"strik",e:"🎀", naam:"Strikje",       prijs:35,  type:"hat", key:"strik", desc:"Hoedje voor je draakje"},
+  {id:"pet",  e:"🧢", naam:"Petje",         prijs:45,  type:"hat", key:"pet", desc:"Hoedje voor je draakje"},
+  {id:"hoed", e:"🎩", naam:"Hoge hoed",     prijs:80,  type:"hat", key:"hoed", desc:"Hoedje voor je draakje"},
+  {id:"kroon",e:"👑", naam:"Kroontje",      prijs:150, type:"hat", key:"kroon", desc:"Hoedje voor je draakje"}
+];
+
+function renderTas(){
+  const d=D();
+  const chips = KEYS.filter(hasDragon).map(function(k){
+    return '<div class="chip '+(S.active===k?'on':'')+'" data-switch="'+k+'">'+DRAGONS[k].naam+' · Lv'+S.dragons[k].level+'</div>';
+  }).join("");
+  const tasRows = Object.keys(FOODS).map(function(k){
+    return '<div class="row"><span class="e">'+FOODS[k].e+'</span><div class="txt"><b>'+FOODS[k].naam+'</b><span>'+(S.tas[k]||0)+' stuks</span></div></div>';
+  }).join("")
+  + '<div class="row"><span class="e">🧼</span><div class="txt"><b>Zeep</b><span>'+S.zeep+' stukjes</span></div></div>'
+  + '<div class="row"><span class="e">🎾</span><div class="txt"><b>Speeltje</b><span>'+(S.speeltje?"heb je ✓":"nog niet")+'</span></div></div>';
+
+  const hoedRows = Object.keys(HATS).filter(function(k){ return k!=="geen"; }).map(function(k){
+    const owned=!!S.hats[k], on=d.hoed===k;
+    return '<div class="row"><span class="e">'+HATS[k].e+'</span><div class="txt"><b>'+HATS[k].naam+'</b>'
+      + '<span>'+(owned?"van jou ✓":HATS[k].prijs+" 💎 in de winkel")+'</span></div>'
+      + (owned?'<button data-hat="'+k+'">'+(on?"Af":"Opzetten")+'</button>':'')+'</div>';
+  }).join("");
+
+  const shopRows = SHOP.map(function(it){
+    const done = (it.type==="permanent" && S.speeltje) || (it.type==="hat" && S.hats[it.key]);
+    return '<div class="row"><span class="e">'+it.e+'</span><div class="txt"><b>'+it.naam+'</b><span>'+(it.desc||"")+'</span></div>'
+      + '<button data-buy="'+it.id+'"'+(done||S.coins<it.prijs?' disabled':'')+'>'+(done?"✓":it.prijs+" 💎")+'</button></div>';
+  }).join("");
+
+  $("#tasBody").innerHTML = '<h3>🎒 Tas & winkel — <span style="color:#2f7fd0">'+S.coins+' 💎</span>'
+    + '<button class="x" data-close>✕</button></h3>'
+    + '<p style="font-size:12.5px;color:#6b7f93;margin:0 0 6px">Mijn draakjes (tik om te wisselen)</p><div class="chips">'+chips+'</div>'
+    + '<p style="font-size:12.5px;color:#6b7f93;margin:8px 0 6px">In mijn tas</p><div class="grid2">'+tasRows+'</div>'
+    + '<p style="font-size:12.5px;color:#6b7f93;margin:10px 0 6px">Mijn hoedjes</p>'+hoedRows
+    + '<p style="font-size:12.5px;color:#6b7f93;margin:12px 0 6px">Winkel (betalen met 💎)</p>'+shopRows;
+
+  $$("#tasBody [data-close]").forEach(function(b){ b.onclick=closeSheets; });
+  $$("#tasBody [data-switch]").forEach(function(c){
+    c.onclick=function(){ S.active=c.dataset.switch; sleepMode=false; clearInterval(sleepTick); save(); renderDragon(); renderTas(); updateStats(); beep(700,.07); };
+  });
+  $$("#tasBody [data-hat]").forEach(function(b){
+    b.onclick=function(){
+      const k=b.dataset.hat, d2=D();
+      d2.hoed = (d2.hoed===k) ? "geen" : k;
+      save(); renderDragon(); renderTas(); beep(760,.07); checkAch();
+    };
+  });
+  $$("#tasBody [data-buy]").forEach(function(b){
+    b.onclick=function(){ buy(b.dataset.buy); };
+  });
+}
+
+function buy(id){
+  const it = SHOP.filter(function(x){ return x.id===id; })[0]; if(!it) return;
+  if(S.coins < it.prijs){ toast("Nog niet genoeg 💎 — speel een spelletje!"); return; }
+  S.coins -= it.prijs;
+  if(it.type==="food"){ S.tas[it.key]=(S.tas[it.key]||0)+it.n; }
+  else if(it.type==="zeep"){ S.zeep += it.n; }
+  else if(it.type==="permanent"){ S.speeltje=true; }
+  else if(it.type==="hat"){ S.hats[it.key]=true; D().hoed=it.key; }
+  sCoin(); toast(it.e+" "+it.naam+" gekocht!"); save();
+  renderTas(); renderDragon(); updateStats(); checkAch(); checkUnlocks();
+}
+
+/* ===================== WERELD ===================== */
+function openWereld(){
+  const d=D();
+  const cards = Object.keys(SPOTS).map(function(k){
+    const sp=SPOTS[k], done=S.playedSpots[k], can=d.energie>=15;
+    const rew = sp.reward==="coins" ? "💎 edelstenen" : (sp.reward==="bes" ? "🍓 besjes" : "🐟 visjes");
+    return '<div class="row"><span class="e">'+sp.e+'</span><div class="txt"><b>'+sp.naam+'</b>'
+      + '<span>'+sp.title+' — verdien '+rew+(done?" ✓":"")+'</span></div>'
+      + '<button data-spot="'+k+'"'+(can?'':' disabled')+'>Spelen</button></div>';
+  }).join("");
+
+  const now=Date.now();
+  const garden = S.garden.map(function(p,i){
+    if(!p.plantedAt) return '<div class="row"><span class="e">🪴</span><div class="txt"><b>Perceel '+(i+1)+'</b>'
+      + '<span>leeg — plant een besje</span></div><button data-plant="'+i+'">Planten</button></div>';
+    const ready = now>=p.readyAt;
+    const left = Math.max(0, Math.ceil((p.readyAt-now)/1000));
+    const pct = ready?100:Math.max(0,Math.min(100,(1-left/60)*100));
+    return '<div class="row"><span class="e">'+(ready?"🍓":"🌱")+'</span><div class="txt"><b>Perceel '+(i+1)+'</b>'
+      + '<span>'+(ready?"Klaar om te oogsten!":"groeit nog "+left+"s")+'</span>'
+      + '<div class="prog '+(ready?'done':'')+'"><i style="width:'+pct+'%"></i></div></div>'
+      + '<button data-harvest="'+i+'"'+(ready?'':' disabled')+'>Oogst</button></div>';
+  }).join("");
+
+  $("#wereldBody").innerHTML = '<h3>🌍 Wereld — energie: '+Math.round(d.energie)+' ⚡<button class="x" data-close>✕</button></h3>'
+    + '<p style="font-size:12.5px;color:#6b7f93;margin:0 0 6px">Spelen kost 12 ⚡, maar je draakje wordt er blij van.</p>'
+    + cards
+    + '<p style="font-size:12.5px;color:#6b7f93;margin:12px 0 6px">Mijn tuin (duurt 1 minuut)</p>'
+    + garden;
+
+  $$("#wereldBody [data-close]").forEach(function(b){ b.onclick=closeSheets; });
+  $$("#wereldBody [data-spot]").forEach(function(b){
+    b.onclick=function(){ closeSheets(); startGame(b.dataset.spot); };
+  });
+  $$("#wereldBody [data-plant]").forEach(function(b){
+    b.onclick=function(){
+      const i=+b.dataset.plant;
+      S.garden[i]={plantedAt:Date.now(), readyAt:Date.now()+60000};
+      beep(560,.07); toast("🌱 Geplant! Over een minuutje klaar."); save(); openWereld();
+    };
+  });
+  $$("#wereldBody [data-harvest]").forEach(function(b){
+    b.onclick=function(){
+      const i=+b.dataset.harvest;
+      if(!S.garden[i].readyAt || Date.now()<S.garden[i].readyAt) return;
+      S.garden[i]={plantedAt:null,readyAt:null};
+      S.tas.bes=(S.tas.bes||0)+3; S.harvests++;
+      sCoin(); toast("🍓 3 besjes geoogst!"); addXp(3); taskProgress("oogst");
+      save(); openWereld();
+    };
+  });
+  openSheet("sheetWereld");
+}
+
+/* ===================== TAKEN ===================== */
+const TASKS = {
+  voer:{e:"🍎",naam:"Geef je draakje 3× eten",t:3,bel:6},
+  spel:{e:"🦋",naam:"Speel 2 spelletjes",t:2,bel:10},
+  was:{e:"🛁",naam:"Was je draakje 2×",t:2,bel:5},
+  oogst:{e:"🍓",naam:"Oogst 2× uit je tuin",t:2,bel:8}
+};
+function taskProgress(k){
+  const task=S.tasks[k]; if(!task || task.claim) return;
+  task.p = Math.min(task.t, task.p+1);
+  if(task.p>=task.t) toast(TASKS[k].e+" Taak klaar! Haal je beloning bij 📋 Taken.");
+  save();
+}
+function renderTaken(){
+  const rows = Object.keys(TASKS).map(function(k){
+    const t=TASKS[k], st=S.tasks[k], done=st.p>=st.t;
+    return '<div class="row"><span class="e">'+t.e+'</span><div class="txt"><b>'+t.naam+'</b>'
+      + '<span>'+st.p+'/'+st.t+' — beloning '+t.bel+' 💎</span>'
+      + '<div class="prog '+(done?'done':'')+'"><i style="width:'+Math.min(100,st.p/st.t*100)+'%"></i></div></div>'
+      + '<button data-claim="'+k+'"'+(done&&!st.claim?'':' disabled')+'>'+(st.claim?"✓":"Claim")+'</button></div>';
+  }).join("");
+  $("#takenBody").innerHTML = '<h3>📋 Taken van vandaag<button class="x" data-close>✕</button></h3>'
+    + rows + '<p style="font-size:12px;color:#6b7f93;margin-top:8px">Elke nieuwe dag krijg je nieuwe taken.</p>';
+  $$("#takenBody [data-close]").forEach(function(b){ b.onclick=closeSheets; });
+  $$("#takenBody [data-claim]").forEach(function(b){
+    b.onclick=function(){
+      const k=b.dataset.claim, st=S.tasks[k];
+      if(st.claim || st.p<st.t) return;
+      st.claim=true; S.coins+=TASKS[k].bel; sCoin();
+      toast("+"+TASKS[k].bel+" 💎 verdiend!"); save(); renderTaken(); updateStats(); checkUnlocks();
+    };
+  });
+}
+
+/* ===================== PRESTATIES ===================== */
+const ACH = {
+  voer:{e:"🍎",naam:"Voor het eerst gegeten",test:function(){ return !!S.ach._fed || S.tasks.voer.p>0; }},
+  spel:{e:"🦋",naam:"Eerste spel gespeeld",test:function(){ return S.gamesPlayed>0; }},
+  lvl5:{e:"⭐",naam:"Een draakje op level 5",test:function(){ return KEYS.some(function(k){ return S.dragons[k] && S.dragons[k].level>=5; }); }},
+  drie:{e:"🐉",naam:"Drie draakjes",test:function(){ return KEYS.filter(hasDragon).length>=3; }},
+  honderd:{e:"💎",naam:"100 edelstenen",test:function(){ return S.coins>=100; }},
+  hoed:{e:"🎩",naam:"Een hoedje gekocht",test:function(){ return Object.keys(S.hats).length>1; }},
+  oogst:{e:"🌱",naam:"Eerste oogst",test:function(){ return S.harvests>0; }},
+  alles:{e:"🌍",naam:"Alle drie de spellen",test:function(){ return Object.keys(S.playedSpots).length>=3; }}
+};
+function checkAch(){
+  const nieuw=[];
+  Object.keys(ACH).forEach(function(k){
+    if(!S.ach[k] && ACH[k].test()){ S.ach[k]=true; nieuw.push(ACH[k]); }
+  });
+  if(nieuw.length){
+    save(); sLevel();
+    nieuw.forEach(function(a){ toast(a.e+" Prestatie: "+a.naam+"!"); });
   }
-  updateStats(); save();
-  $("#mgTitle").textContent = caught>=8 ? "Super gedaan! 🎉" : (caught>=4?"Lekker bezig! 😄":"Volgende keer beter! 💪");
-  $("#mgResult").textContent = `${caught} vlinders gevangen — je draakje is blij! +${Math.max(1,Math.round(caught/2))} 💗`;
+}
+function renderPrijzen(){
+  const keys=Object.keys(ACH);
+  const rows = keys.map(function(k){
+    const a=ACH[k], got=!!S.ach[k];
+    return '<div class="row" style="'+(got?'':'opacity:.55')+'"><span class="e">'+(got?a.e:"🔒")+'</span>'
+      + '<div class="txt"><b>'+a.naam+'</b><span>'+(got?"behaald ✓":"nog niet")+'</span></div></div>';
+  }).join("");
+  const got = keys.filter(function(k){ return S.ach[k]; }).length;
+  $("#prijzenBody").innerHTML = '<h3>🏆 Prestaties ('+got+'/'+keys.length+')<button class="x" data-close>✕</button></h3>'
+    + rows + '<p style="font-size:12px;color:#6b7f93;margin-top:10px">Deze horen bij het hele spel, niet bij één draakje.</p>';
+  $$("#prijzenBody [data-close]").forEach(function(b){ b.onclick=closeSheets; });
+}
+
+/* ===================== MINIGAME ===================== */
+const MG = {key:null, score:0, time:0, timer:null, spawner:null, running:false};
+
+function startGame(key){
+  const sp = SPOTS[key]; if(!sp) return;
+  const d=D();
+  if(d.energie<15){ toast("Te moe om te spelen — laat je draakje even slapen 😴"); return; }
+  MG.key=key; MG.score=0; MG.time=sp.tijd; MG.running=true;
+  $("#mg").classList.add("on");
+  $("#mgField").style.background=sp.bg;
+  $("#mgTitle").textContent=sp.e+" "+sp.title;
+  $("#mgScore").textContent="0";
+  $("#mgTime").textContent=MG.time;
+  $("#mgEnd").classList.remove("on");
+  $("#mgField").innerHTML="";
+  clearInterval(MG.timer); clearInterval(MG.spawner);
+  MG.timer=setInterval(function(){
+    MG.time--; $("#mgTime").textContent=MG.time;
+    if(MG.time<=0) endGame();
+  },1000);
+  MG.spawner=setInterval(function(){ spawnCatch(sp); }, sp.spawn);
+  spawnCatch(sp); spawnCatch(sp);
+  beep(620,.08);
+}
+
+function spawnCatch(sp){
+  if(!MG.running) return;
+  const field=$("#mgField");
+  const el=document.createElement("div");
+  el.className="catch";
+  el.textContent=sp.emojis[Math.floor(Math.random()*sp.emojis.length)];
+  const W=field.clientWidth||340, H=field.clientHeight||480;
+  el.style.left=(10+Math.random()*(W-52))+"px";
+  field.appendChild(el);
+
+  if(sp.motion==="fall"){
+    el.style.top="-46px";
+    const dur=2200+Math.random()*1400;
+    const a=el.animate([{transform:"translateY(0) rotate(0deg)"},{transform:"translateY("+(H+70)+"px) rotate("+(Math.random()*40-20)+"deg)"}],{duration:dur,easing:"linear"});
+    a.onfinish=function(){ el.remove(); };
+  } else if(sp.motion==="rise"){
+    el.style.top=(H-40)+"px";
+    const drift=(Math.random()*160-80);
+    const a=el.animate([{transform:"translate(0,0) rotate(0)"},{transform:"translate("+drift+"px, -"+(H+60)+"px) rotate("+(Math.random()*30-15)+"deg)"}],{duration:2000+Math.random()*900,easing:"ease-out"});
+    a.onfinish=function(){ el.remove(); };
+  } else {
+    el.style.top=(40+Math.random()*(H-130))+"px";
+    const a=el.animate([
+      {transform:"scale(0)",opacity:0},
+      {transform:"scale(1.15)",opacity:1,offset:.25},
+      {transform:"scale(1)",opacity:1,offset:.75},
+      {transform:"scale(.8)",opacity:0}
+    ],{duration:1300,easing:"ease-in-out"});
+    a.onfinish=function(){ el.remove(); };
+  }
+  el.addEventListener("pointerdown",function(ev){
+    ev.preventDefault();
+    if(!MG.running) return;
+    MG.score++; $("#mgScore").textContent=MG.score;
+    beep(860+Math.random()*220,.05);
+    el.textContent="✨"; el.style.transition="transform .18s, opacity .18s";
+    el.style.transform="scale(1.7)"; el.style.opacity="0";
+    setTimeout(function(){ el.remove(); },180);
+  });
+}
+
+function endGame(){
+  if(!MG.running) return;
+  MG.running=false;
+  clearInterval(MG.timer); clearInterval(MG.spawner);
+  $("#mgField").innerHTML="";
+  const sp=SPOTS[MG.key], d=D(), score=MG.score;
+  const gains=[];
+  const amount = sp.reward==="coins" ? score : Math.max(1, Math.floor(score/sp.rewardPer));
+  if(sp.reward==="coins"){ S.coins+=amount; gains.push("+"+amount+" 💎"); }
+  else { S.tas[sp.reward]=(S.tas[sp.reward]||0)+amount; gains.push("+"+amount+(sp.reward==="bes"?" 🍓":" 🐟")); }
+  const blijAdd = Math.min(32, 6+score*3) * (S.speeltje?1.5:1);
+  d.blij=clamp(d.blij+blijAdd); d.energie=clamp(d.energie-12); d.honger=clamp(d.honger-4);
+  gains.push("+"+Math.round(blijAdd)+" 😊");
+  S.gamesPlayed++; S.playedSpots[MG.key]=true;
+  addXp(4+Math.min(6,Math.floor(score/3)));
+  taskProgress("spel");
+  updateStats(); save(); checkUnlocks(); checkAch();
+  $("#mgEndTitle").textContent = score>=10?"Super gedaan! 🎉" : (score>=5?"Lekker bezig! 😄" : "Goed geprobeerd! 💪");
+  $("#mgGains").innerHTML = gains.map(function(g){ return "<span>"+g+"</span>"; }).join("");
   $("#mgEnd").classList.add("on");
   happy();
 }
-
-/* =================== TIK =================== */
-function startTick(){
-  clearInterval(tickTimer);
-  tickTimer=setInterval(()=>{
-    if(sleepMode) return;
-    S.honger=clamp(S.honger-0.9);
-    S.blij=clamp(S.blij-0.7);
-    S.fris=clamp(S.fris-0.5);
-    updateStats(); save();
-    if(S.honger<18 && Math.random()<.07) say("Ik heb honger... 🍖");
-    else if(S.blij<18 && Math.random()<.06) say("Wil je met me spelen? 🦋");
-    else if(S.fris<18 && Math.random()<.06) say("Ik voel me vies... 🫧");
-  },5000);
+function stopGame(){
+  MG.running=false; clearInterval(MG.timer); clearInterval(MG.spawner);
+  $("#mgField").innerHTML=""; $("#mg").classList.remove("on"); $("#mgEnd").classList.remove("on");
 }
 
-/* =================== NAVIGATIE =================== */
-function showGame(){
-  $("#scStart").classList.remove("on");
-  $("#scGame").classList.add("on");
-  S.naam = ($("#nameInput").value||"").trim() || DRAGONS[S.dragon].name;
-  save();
-  renderPick();
-  drawDragon(); updateStats(); startTick();
-  setTimeout(()=>say(`Hoi! Ik ben ${S.naam} 🐉`),400);
+/* ===================== KLOK ===================== */
+function applyBodyClass(){
+  document.body.classList.toggle("night", isNight());
+  document.body.classList.toggle("regen", S.weather==="regen");
 }
-function showStart(){
-  $("#scGame").classList.remove("on");
-  $("#scStart").classList.add("on");
-  renderPick(); elName.value=S.naam;
-  clearInterval(sleepingInterval); clearInterval(tickTimer);
-  sleepMode=false;
+function decayTick(){
+  const d=D();
+  if(sleepMode) return;
+  let hf=0.9, bf=0.7, ff=0.5, ef=0;
+  if(isNight()){ ef=0.9; bf=1.0; }
+  if(S.weather==="regen"){ ff*=1.9; bf*=1.15; }
+  if(S.weather==="zonnig"){ bf*=0.6; }
+  if(S.weather==="wind"){ bf*=1.2; }
+  d.honger=clamp(d.honger-hf); d.blij=clamp(d.blij-bf); d.fris=clamp(d.fris-ff); d.energie=clamp(d.energie-ef);
+  if(d.honger<20 && Math.random()<.10) say("Ik heb honger... 🍖");
+  else if(d.blij<20 && Math.random()<.09) say("Wil je met me spelen? 🦋");
+  else if(d.fris<20 && Math.random()<.09) say("Ik voel me vies... 🫧");
+  else if(d.energie<18 && Math.random()<.09) say("Ik ben moe... 😴");
+  updateStats(); save();
+}
+function clockTick(){
+  const before=S.phase;
+  S.phase = (S.phase + 2) % 100;
+  if(S.phase < before){
+    S.day++;
+    S.tasks={ voer:{p:0,t:3,claim:false}, spel:{p:0,t:2,claim:false}, was:{p:0,t:2,claim:false}, oogst:{p:0,t:2,claim:false} };
+    toast("🌅 Een nieuwe dag! Nieuwe taken bij 📋");
+    if(Math.random()<.5) S.weather=["bewolkt","wind","regen"][Math.floor(Math.random()*3)];
+    else S.weather="zonnig";
+  }
+  applyBodyClass(); updateStats(); save();
 }
 
-/* =================== EVENTS =================== */
-document.querySelectorAll(".act").forEach(b=>{
-  b.addEventListener("click",()=>act(b.dataset.act));
+/* ===================== OFFLINE ===================== */
+function applyOffline(){
+  const mins = Math.min(240, (Date.now()-(S.lastSeen||Date.now()))/60000);
+  if(mins>2){
+    KEYS.forEach(function(k){
+      const d=S.dragons[k]; if(!d) return;
+      d.honger=clamp(d.honger-mins*0.35);
+      d.blij=clamp(d.blij-mins*0.25);
+      d.fris=clamp(d.fris-mins*0.18);
+      d.energie=clamp(d.energie+mins*0.5);
+    });
+  }
+  S.lastSeen=Date.now();
+}
+
+/* ===================== EVENTS ===================== */
+$$("#nav button").forEach(function(b){
+  b.onclick=function(){
+    const tab=b.dataset.tab;
+    $$("#nav button").forEach(function(x){ x.classList.toggle("on",x===b); });
+    if(tab==="draak"){ closeSheets(); return; }
+    if(tab==="tas"){ renderTas(); openSheet("sheetTas"); }
+    if(tab==="wereld"){ openWereld(); }
+    if(tab==="taken"){ renderTaken(); openSheet("sheetTaken"); }
+    if(tab==="prijzen"){ renderPrijzen(); openSheet("sheetPrijzen"); }
+    beep(600,.05);
+  };
 });
-$("#btnStart").onclick=()=>{ beep(620,.08); showGame(); };
-$("#btnBack").onclick=()=>{ clearInterval(mg.timer); clearInterval(mg.spawner); $("#minigame").classList.remove("on"); showStart(); };
-$("#mgClose").onclick=()=>{
-  $("#minigame").classList.remove("on");
-  $("#mgEnd").classList.remove("on");
-};
-$("#btnSound").onclick=(e)=>{
+$$(".act").forEach(function(b){ b.onclick=function(){ act(b.dataset.act); }; });
+$("#btnStart").onclick=function(){ beep(620,.08); startPlaying(); };
+$("#btnSound").onclick=function(e){
   S.sound=!S.sound; save();
   e.target.textContent = S.sound?"🔊 Geluid aan":"🔇 Geluid uit";
   if(S.sound) beep(700,.08);
 };
-$("#nameInput").addEventListener("keydown",e=>{ if(e.key==="Enter") showGame(); });
+$("#btnHelp").onclick=function(){
+  $("#helpBody").innerHTML = '<h3>❓ Zo werkt het<button class="x" data-close>✕</button></h3>'
+   + '<div class="row"><span class="e">🍎</span><div class="txt"><b>Voeren</b><span>Je draakje heeft eten nodig. Eten vind je in je tas of je tuin.</span></div></div>'
+   + '<div class="row"><span class="e">🦋</span><div class="txt"><b>Spelen</b><span>Kies een plek in de wereld. Je verdient besjes, visjes of edelstenen 💎.</span></div></div>'
+   + '<div class="row"><span class="e">🤗</span><div class="txt"><b>Aaien & wassen</b><span>Aaien maakt blij, wassen met zeep maakt fris.</span></div></div>'
+   + '<div class="row"><span class="e">😴</span><div class="txt"><b>Slapen</b><span>Zo krijgt je draakje energie terug. In de nacht gaat dat sneller.</span></div></div>'
+   + '<div class="row"><span class="e">⭐</span><div class="txt"><b>Levels</b><span>Door te zorgen en te spelen groeit je draakje en wordt hij groter.</span></div></div>'
+   + '<div class="row"><span class="e">🥚</span><div class="txt"><b>Nieuwe draakjes</b><span>Er komen draakjes uit een ei als je ver genoeg bent. Kijk op het startscherm.</span></div></div>';
+  openSheet("sheetHelp");
+};
+$("#mgQuit").onclick=stopGame;
+$("#mgDone").onclick=stopGame;
+$("#mgAgain").onclick=function(){ startGame(MG.key); };
 
-/* =================== INIT =================== */
-load();
-elName.value = S.naam;
-$("#btnSound").textContent = S.sound?"🔊 Geluid aan":"🔇 Geluid uit";
-renderPick();
-if(!document.querySelector(".card.sel")) S.dragon="vlekje";
+/* ===================== START ===================== */
+function startPlaying(){
+  const inp=($("#nameInput").value||"").trim();
+  if(inp) S.dragons[S.active].naam = inp;
+  S.lastSeen=Date.now(); save();
+  $("#scStart").classList.remove("on");
+  $("#scGame").classList.add("on");
+  sleepMode=false; clearInterval(sleepTick);
+  renderDragon(); updateStats(); applyBodyClass();
+  startTicks();
+  setTimeout(function(){ say("Hoi! Ik ben "+D().naam+" 🐉"); },400);
+}
+function startTicks(){
+  clearInterval(tick);
+  tick=setInterval(function(){
+    decayTick(); clockTick();
+    if($("#sheetWereld").classList.contains("on")) openWereld();
+  },5000);
+}
+
+/* ===================== INIT ===================== */
+function init(){
+  const had = load();
+  if(!had){ S = freshState(); save(); }
+  applyOffline();
+  if(!S.dragons[S.active]) S.active = KEYS.filter(hasDragon)[0] || "vlekje";
+  $("#nameInput").value = S.dragons[S.active].naam;
+  $("#btnSound").textContent = S.sound?"🔊 Geluid aan":"🔇 Geluid uit";
+  renderPick(); renderDragon(); updateStats(); applyBodyClass();
+
+  const q=new URLSearchParams(location.search).get("state");
+  if(q){
+    startPlaying();
+    if(q==="tas") $("#nav [data-tab=tas]").click();
+    if(q==="wereld") $("#nav [data-tab=wereld]").click();
+    if(q==="taken") $("#nav [data-tab=taken]").click();
+    if(q==="prijzen") $("#nav [data-tab=prijzen]").click();
+    if(q==="mg") startGame("bos");
+    if(q==="voer") act("voer");
+    if(q==="edit") $("#btnHelp").click();
+  }
+}
+init();
 </script>
 </body>
 </html>
