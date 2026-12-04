@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Babydraakje Club 🐉</title>
+<style>
+  :root{
+    --bg1:#bfe8ff; --bg2:#e8f7ff; --ink:#233;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;
+    background:linear-gradient(180deg,var(--bg1) 0%, var(--bg2) 55%, #d8f3d0 100%);
+    color:var(--ink); overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  #app{
+    width:min(100vw, 520px); height:100dvh; max-height:100dvh;
+    display:flex; flex-direction:column; position:relative;
+  }
+
+  /* ---------- schermen ---------- */
+  .screen{position:absolute; inset:0; display:none; flex-direction:column; padding:10px 12px 12px}
+  .screen.on{display:flex}
+
+  /* ---------- start ---------- */
+  .title{
+    text-align:center; font-size:clamp(22px,7vw,34px); font-weight:900;
+    color:#2b4a6f; text-shadow:0 2px 0 #fff, 0 6px 12px rgba(43,74,111,.25);
+    margin:6px 0 2px;
+  }
+  .sub{text-align:center; font-size:clamp(13px,3.6vw,16px); color:#3c5a7a; margin:0 0 8px}
+  .pick{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:6px auto 10px; width:100%; max-width:420px}
+  .pick .card{
+    background:#fff; border-radius:18px; padding:8px 6px 10px;
+    box-shadow:0 4px 0 #cfe3f2, 0 8px 18px rgba(0,0,0,.08); border:3px solid transparent;
+    display:flex; flex-direction:column; align-items:center; cursor:pointer; transition:.15s;
+  }
+  .pick .card.sel{border-color:#3aa0ff; transform:translateY(-3px) scale(1.03)}
+  .pick .card svg{width:100%; height:auto; max-height:88px}
+  .pick .card span{font-size:13px; font-weight:800; color:#2b4a6f; margin-top:2px}
+  .pick .card.locked{filter:grayscale(.45); opacity:.92}
+  .pick .card .lock{font-size:12.5px; color:#8a4b2a; font-weight:900; background:#ffe9c9; border-radius:10px; padding:2px 8px; margin-top:3px}
+
+  .namebox{display:flex; gap:8px; justify-content:center; align-items:center; margin:6px 0 10px}
+  input[type=text]{
+    font:inherit; font-size:16px; padding:10px 12px; border-radius:14px; border:3px solid #bcd8ee;
+    outline:none; width:58%; text-align:center; background:#fff;
+  }
+  input[type=text]:focus{border-color:#3aa0ff}
+
+  .btn{
+    font:inherit; font-weight:900; font-size:clamp(15px,4.2vw,18px);
+    padding:12px 18px; border-radius:16px; border:none; cursor:pointer;
+    background:#ffd447; color:#4a3500; box-shadow:0 4px 0 #e0b41f; transition:.1s;
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 #e0b41f}
+  .btn.big{font-size:clamp(17px,5vw,21px); padding:15px 26px}
+  .btn.blue{background:#57b8ff; color:#fff; box-shadow:0 4px 0 #2e93dd}
+  .btn.pink{background:#ff8fc4; color:#fff; box-shadow:0 4px 0 #d9679f}
+  .center{margin:auto; text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px}
+
+  /* ---------- game ---------- */
+  .topbar{display:flex; align-items:center; gap:8px; margin-bottom:4px}
+  .iconbtn{
+    border:none; background:#ffffffcc; border-radius:12px; padding:7px 11px; font-size:16px;
+    font-weight:800; cursor:pointer; box-shadow:0 2px 0 #cfe3f2; color:#2b4a6f;
+  }
+  .spacer{flex:1}
+  .hearts{font-weight:900; color:#e04a86; font-size:16px}
+
+  .money{display:flex; align-items:center; gap:6px; background:#ffffffcc; border-radius:12px; padding:6px 10px; font-weight:900; color:#e04a86}
+
+  .stage{
+    position:relative; flex:1; border-radius:22px; overflow:hidden;
+    background:radial-gradient(circle at 50% 78%, #fff6bf 0%, #ffe680 34%, #ffd84d 34.5%, #ffd84d 100%);
+    box-shadow:inset 0 0 0 4px #fff, 0 8px 22px rgba(0,0,0,.12);
+    display:flex; align-items:flex-end; justify-content:center;
+  }
+  #dragonWrap{position:relative; width:min(76%, 320px); margin-bottom:6%; transition:transform .35s}
+  #dragonWrap svg{width:100%;height:auto;display:block; filter:drop-shadow(0 6px 8px rgba(0,0,0,.15))}
+  #dragonWrap.happy{animation:jump .55s ease}
+  #dragonWrap.sleepy{transform:rotate(-4deg) translateY(6px)}
+  @keyframes jump{
+    0%{transform:translateY(0)} 30%{transform:translateY(-26px) scale(1.03)}
+    55%{transform:translateY(0)} 72%{transform:translateY(-10px)} 100%{transform:translateY(0)}
+  }
+  .bob{animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+  #speech{
+    position:absolute; top:8px; left:50%; transform:translateX(-50%) scale(.6);
+    background:#fff; border-radius:16px; padding:9px 14px; font-weight:800; color:#2b4a6f;
+    font-size:clamp(13px,3.6vw,16px); max-width:88%; text-align:center;
+    box-shadow:0 6px 14px rgba(0,0,0,.12); opacity:0; transition:.2s; pointer-events:none;
+  }
+  #speech.on{opacity:1; transform:translateX(-50%) scale(1)}
+  .zzz{position:absolute; top:14%; right:14%; font-size:26px; opacity:0}
+  .zzz.on{animation:zzz 2s linear infinite; opacity:1}
+  @keyframes zzz{0%{transform:translateY(0) rotate(-8deg); opacity:.9}100%{transform:translateY(-34px) rotate(8deg); opacity:0}}
+  .sparkle{position:absolute; font-size:20px; pointer-events:none; animation:sp .9s ease-out forwards}
+  @keyframes sp{0%{transform:translateY(0) scale(.6); opacity:1}100%{transform:translateY(-70px) scale(1.3); opacity:0}}
+
+  /* meters */
+  .stats{display:grid; grid-template-columns:1fr 1fr; gap:7px; margin:8px 0}
+  .stat{background:#ffffffd9; border-radius:14px; padding:6px 9px; box-shadow:0 3px 0 #d6e8f5}
+  .stat .lbl{display:flex; justify-content:space-between; font-size:12.5px; font-weight:800; color:#365a7c; margin-bottom:3px}
+  .bar{height:11px; background:#e5eef6; border-radius:8px; overflow:hidden}
+  .bar i{display:block; height:100%; width:60%; border-radius:8px; transition:width .4s}
+  .bar.honger i{background:linear-gradient(90deg,#ffb35c,#ff8a3d)}
+  .bar.blij i{background:linear-gradient(90deg,#ff9ecb,#ff5ea8)}
+  .bar.energie i{background:linear-gradient(90deg,#8fd0ff,#3aa0ff)}
+  .bar.fris i{background:linear-gradient(90deg,#a8e6a1,#4cc94a)}
+
+  .actions{display:grid; grid-template-columns:repeat(5,1fr); gap:6px; margin-bottom:2px}
+  .act{
+    border:none; background:#fff; border-radius:16px; padding:8px 2px 6px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    box-shadow:0 4px 0 #d6e8f5; font:inherit; transition:.1s;
+  }
+  .act:active{transform:translateY(3px); box-shadow:0 1px 0 #d6e8f5}
+  .act .e{font-size:clamp(20px,6vw,26px); line-height:1}
+  .act .t{font-size:clamp(9.5px,2.7vw,11.5px); font-weight:800; color:#365a7c}
+
+  /* vlinderspel */
+  #minigame{
+    position:absolute; inset:0; background:#0b2b4aee; display:none; border-radius:22px; overflow:hidden;
+    z-index:20;
+  }
+  #minigame.on{display:block}
+  #mgHud{position:absolute; top:10px; left:0; right:0; display:flex; justify-content:space-between; padding:0 14px; color:#fff; font-weight:900; font-size:16px; z-index:3}
+  .vlinder{position:absolute; font-size:34px; cursor:pointer; user-select:none; transition:transform .1s}
+  .vlinder:active{transform:scale(1.3)}
+  #mgEnd{
+    position:absolute; inset:0; display:none; flex-direction:column; align-items:center; justify-content:center;
+    gap:10px; color:#fff; text-align:center; z-index:4; background:#0b2b4acc;
+  }
+  #mgEnd.on{display:flex}
+
+  .toast{
+    position:fixed; left:50%; bottom:16%; transform:translateX(-50%) translateY(20px);
+    background:#2b4a6f; color:#fff; padding:10px 18px; border-radius:14px; font-weight:800;
+    opacity:0; transition:.25s; pointer-events:none; z-index:50; font-size:15px;
+  }
+  .toast.on{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  @media (max-height:620px){
+    .pick .card svg{max-height:64px}
+    .stats{gap:5px}
+    .stat{padding:4px 8px}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ START ============ -->
+  <section class="screen on" id="scStart">
+    <div class="title">Babydraakje Club 🐉</div>
+    <p class="sub">Kies je draakje, geef het een naam en zorg goed voor hem!</p>
+    <div class="pick" id="pickRow"></div>
+    <div class="namebox" style="flex-direction:column; gap:6px">
+      <label for="nameInput" style="font-weight:900; color:#2b4a6f; font-size:14px">Hoe heet je draakje?</label>
+      <input id="nameInput" type="text" maxlength="14" placeholder="Typ een naam" autocomplete="off">
+    </div>
+    <div class="center" style="gap:10px">
+      <button class="btn big" id="btnStart">Spelen maar! ▶</button>
+      <button class="iconbtn" id="btnSound">🔊 Geluid aan</button>
+    </div>
+  </section>
+
+  <!-- ============ SPEL ============ -->
+  <section class="screen" id="scGame">
+    <div class="topbar">
+      <button class="iconbtn" id="btnBack" title="Ander draakje">🔄</button>
+      <div class="spacer"></div>
+      <div class="money"><span id="heartCount">0</span> 💗</div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div id="speech"></div>
+      <div class="zzz" id="zzz">💤</div>
+      <div id="dragonWrap" class="bob"></div>
+
+      <div id="minigame">
+        <div id="mgHud"><span id="mgTime">15</span><span id="mgScore">0 🦋</span></div>
+        <div id="mgEnd">
+          <div style="font-size:22px;font-weight:900" id="mgTitle">Goed gedaan!</div>
+          <div id="mgResult" style="font-weight:800"></div>
+          <button class="btn" id="mgClose">Klaar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="lbl"><span>🍖 Buikje vol</span><span id="vHonger">70</span></div><div class="bar honger"><i id="bHonger"></i></div></div>
+      <div class="stat"><div class="lbl"><span>😊 Blij</span><span id="vBlij">70</span></div><div class="bar blij"><i id="bBlij"></i></div></div>
+      <div class="stat"><div class="lbl"><span>⚡ Energie</span><span id="vEnergie">70</span></div><div class="bar energie"><i id="bEnergie"></i></div></div>
+      <div class="stat"><div class="lbl"><span>🫧 Fris</span><span id="vFris">70</span></div><div class="bar fris"><i id="bFris"></i></div></div>
+    </div>
+
+    <div class="actions">
+      <button class="act" data-act="voer"><span class="e">🍎</span><span class="t">Voeren</span></button>
+      <button class="act" data-act="speel"><span class="e">🦋</span><span class="t">Spelen</span></button>
+      <button class="act" data-act="aai"><span class="e">🤗</span><span class="t">Aaien</span></button>
+      <button class="act" data-act="was"><span class="e">🛁</span><span class="t">Wassen</span></button>
+      <button class="act" data-act="slaap"><span class="e">😴</span><span class="t">Slapen</span></button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* =================== DRAAKJES =================== */
+const DRAGONS = {
+  vlekje: {
+    name:"Vlekje", kleur:"#2f2f3a", buik:"#4a4a58", vleugel:"#3a3a48",
+    spots:true, kuif:"#ff8fc4", ogen:"#fff", unlock:0,
+    lines:["Hoi! Ik ben Vlekje 🐾","Ik heb trek...","Kietel mijn buik maar!","Wauw, jij bent lief!"]
+  },
+  rozie: {
+    name:"Rozie", kleur:"#f2a0c0", buik:"#ffd3e4", vleugel:"#e88ab0",
+    spots:false, kuif:"#ff5ea8", ogen:"#fff", unlock:0,
+    lines:["Hihi, ik ben Rozie!","Zullen we dansen?","Ik ruik naar aardbeien!","Jij bent mijn favoriet!"]
+  },
+  pluisje: {
+    name:"Pluisje", kleur:"#3b3b4d", buik:"#5a5a70", vleugel:"#7b5bd6",
+    spots:false, kuif:"#a679ff", ogen:"#fff", unlock:0, vogel:true,
+    lines:["Piep! Ik ben Pluisje 🪶","Kriebel mijn kuif!","Ik kan al bijna vliegen!","Zing je mee?"]
+  },
+  regenboog: {
+    name:"Regenboogje", kleur:"#7fe0c3", buik:"#c9fff0", vleugel:"#ffd447",
+    spots:true, kuif:"#ff8fc4", ogen:"#fff", unlock:30,
+    lines:["Ik ben uit het ei! 🥚✨","Wauw, een regenboog!","Dank je wel voor 30 hartjes!","Sam en ik zijn vriendjes!"]
+  }
+};
+
+function dragonSVG(id, opts={}){
+  const d = DRAGONS[id]; const sleep = !!opts.sleep;
+  const eyeY = sleep ? 128 : 122;
+  const eyes = sleep
+    ? `<path d="M112 128 q8 6 16 0" stroke="#1b1b22" stroke-width="4" fill="none" stroke-linecap="round"/>
+       <path d="M164 128 q8 6 16 0" stroke="#1b1b22" stroke-width="4" fill="none" stroke-linecap="round"/>`
+    : `<ellipse cx="120" cy="${eyeY}" rx="10" ry="12" fill="${d.ogen}"/>
+       <ellipse cx="172" cy="${eyeY}" rx="10" ry="12" fill="${d.ogen}"/>
+       <circle cx="122" cy="${eyeY+2}" r="5.6" fill="#1b1b22"/>
+       <circle cx="174" cy="${eyeY+2}" r="5.6" fill="#1b1b22"/>
+       <circle cx="124" cy="${eyeY-1.5}" r="2" fill="#fff"/>
+       <circle cx="176" cy="${eyeY-1.5}" r="2" fill="#fff"/>`;
+
+  const spots = d.spots ? `
+      <circle cx="118" cy="212" r="9" fill="#ff8fc4" opacity=".95"/>
+      <circle cx="168" cy="228" r="7" fill="#ff8fc4" opacity=".95"/>
+      <circle cx="86" cy="240" r="6" fill="#ff8fc4" opacity=".95"/>
+      <circle cx="196" cy="196" r="5.5" fill="#ff8fc4" opacity=".95"/>` : "";
+
+  const birdBeak = d.vogel ? `
+      <path d="M150 146 l-14 9 l14 9 z" fill="#ffb545" stroke="#c98a1f" stroke-width="1.5" stroke-linejoin="round"/>` : "";
+
+  const snout = d.vogel ? "" : `
+      <ellipse cx="146" cy="152" rx="34" ry="24" fill="${d.buik}"/>
+      <circle cx="132" cy="146" r="3.6" fill="#1b1b22" opacity=".7"/>
+      <circle cx="160" cy="146" r="3.6" fill="#1b1b22" opacity=".7"/>
+      <path d="M138 160 q8 7 16 0" stroke="#1b1b22" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+
+  return `
+<svg viewBox="0 0 300 340" aria-label="draakje">
+  <defs>
+    <linearGradient id="body_${id}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${d.kleur}" stop-opacity="1"/>
+      <stop offset="100%" stop-color="${d.kleur}" stop-opacity=".85"/>
+    </linearGradient>
+  </defs>
+
+  <!-- staart -->
+  <path d="M228 250 q46 10 40 -34 q-3 -20 -22 -18 q-14 2 -10 16 q4 12 16 6"
+        fill="none" stroke="${d.kleur}" stroke-width="17" stroke-linecap="round"/>
+  <path d="M262 190 l10 -12 l4 15 z" fill="${d.kuif}"/>
+
+  <!-- vleugel -->
+  <path d="M96 196 q-46 -46 -62 -6 q-8 20 16 30 q-16 14 2 26 q20 12 44 -14 z"
+        fill="${d.vleugel}" opacity=".95"/>
+
+  <!-- lijf -->
+  <ellipse cx="150" cy="238" rx="66" ry="62" fill="url(#body_${id})"/>
+  <ellipse cx="150" cy="252" rx="44" ry="42" fill="${d.buik}" opacity=".85"/>
+
+  <!-- voetjes -->
+  <ellipse cx="122" cy="296" rx="19" ry="11" fill="${d.kleur}"/>
+  <ellipse cx="178" cy="296" rx="19" ry="11" fill="${d.kleur}"/>
+
+  <!-- armpjes -->
+  <ellipse cx="98" cy="248" rx="14" ry="20" fill="${d.kleur}" transform="rotate(-16 98 248)"/>
+  <ellipse cx="202" cy="248" rx="14" ry="20" fill="${d.kleur}" transform="rotate(16 202 248)"/>
+
+  ${spots}
+
+  <!-- hoofd -->
+  <ellipse cx="146" cy="128" rx="66" ry="58" fill="url(#body_${id})"/>
+  ${snout}
+  ${birdBeak}
+
+  <!-- oortjes / hoorns -->
+  <path d="M104 82 q-6 -34 18 -30 q10 22 -4 34 z" fill="${d.kuif}"/>
+  <path d="M188 82 q6 -34 -18 -30 q-10 22 4 34 z" fill="${d.kuif}"/>
+
+  <!-- kuifje -->
+  <path d="M146 62 q-6 -22 8 -26 q8 10 4 24 z" fill="${d.kuif}" opacity=".9"/>
+
+  ${eyes}
+
+  <!-- wangetjes -->
+  <circle cx="104" cy="150" r="9" fill="#ff9ecb" opacity=".55"/>
+  <circle cx="188" cy="150" r="9" fill="#ff9ecb" opacity=".55"/>
+</svg>`;
+}
+
+/* =================== STATE =================== */
+const SAVE_KEY = "babydraakje_v1";
+let S = {
+  dragon:"vlekje", naam:"Vlekje",
+  honger:70, blij:70, energie:70, fris:70,
+  hearts:0, sound:true, unlocked:{regenboog:false}
+};
+let sleepMode=false, tickTimer=null, sleepingInterval=null;
+
+function load(){
+  try{
+    const raw = localStorage.getItem(SAVE_KEY);
+    if(raw){ const o=JSON.parse(raw); S = Object.assign(S,o); }
+  }catch(e){}
+  if(!S.unlocked) S.unlocked={regenboog:false};
+}
+function save(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(S)); }catch(e){} }
+
+/* =================== GELUID =================== */
+let AC=null;
+function beep(freq=660, dur=.09, type="sine", vol=.15){
+  if(!S.sound) return;
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.value=vol;
+    o.connect(g); g.connect(AC.destination);
+    const t=AC.currentTime;
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.start(t); o.stop(t+dur+.02);
+  }catch(e){}
+}
+function happySound(){ beep(740,.08); setTimeout(()=>beep(980,.1),80); }
+function eatSound(){ beep(420,.07,"triangle"); setTimeout(()=>beep(560,.07,"triangle"),70); }
+
+/* =================== UI =================== */
+const $ = s=>document.querySelector(s);
+const elPick=$("#pickRow"), elName=$("#nameInput");
+
+function renderPick(){
+  elPick.innerHTML = Object.keys(DRAGONS).map(id=>{
+    const d=DRAGONS[id];
+    const locked = d.unlock>0 && !S.unlocked.regenboog;
+    return `<div class="card ${S.dragon===id?'sel':''} ${locked?'locked':''}" data-id="${id}">
+      ${dragonSVG(id)}
+      <span>${d.name}</span>
+      ${locked?`<span class="lock">🔒 ${d.unlock} 💗</span>`:""}
+    </div>`;
+  }).join("");
+  elPick.querySelectorAll(".card").forEach(c=>{
+    c.onclick=()=>{
+      const id=c.dataset.id, d=DRAGONS[id];
+      if(d.unlock>0 && !S.unlocked.regenboog){ toast(`Nog ${d.unlock-S.hearts} hartjes sparen 💗`); beep(300,.12,"square",.1); return; }
+      S.dragon=id; S.naam=d.name; elName.value=d.name;
+      renderPick(); beep(700,.07);
+    };
+  });
+}
+
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1800);
+}
+
+function say(txt){
+  const s=$("#speech"); s.textContent=txt; s.classList.add("on");
+  clearTimeout(s._h); s._h=setTimeout(()=>s.classList.remove("on"),2600);
+}
+
+function sparkles(n=5){
+  const stage=$("#stage");
+  for(let i=0;i<n;i++){
+    const s=document.createElement("div");
+    s.className="sparkle";
+    s.textContent=["✨","💗","⭐","🌟"][Math.floor(Math.random()*4)];
+    s.style.left=(20+Math.random()*60)+"%";
+    s.style.bottom=(20+Math.random()*40)+"%";
+    s.style.animationDelay=(Math.random()*.25)+"s";
+    stage.appendChild(s);
+    setTimeout(()=>s.remove(),1200);
+  }
+}
+
+function drawDragon(){
+  $("#dragonWrap").innerHTML = dragonSVG(S.dragon,{sleep:sleepMode});
+  $("#zzz").classList.toggle("on",sleepMode);
+  $("#dragonWrap").classList.toggle("sleepy",sleepMode);
+  if(!sleepMode) $("#dragonWrap").classList.add("bob");
+  else $("#dragonWrap").classList.remove("bob");
+}
+
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+
+function updateStats(){
+  ["honger","blij","energie","fris"].forEach(k=>{
+    const v=Math.round(clamp(S[k]));
+    const cap=k.charAt(0).toUpperCase()+k.slice(1);
+    $("#v"+cap).textContent=v;
+    $("#b"+cap).style.width=v+"%";
+  });
+  $("#heartCount").textContent=S.hearts;
+}
+
+function happy(){
+  const w=$("#dragonWrap"); w.classList.remove("happy");
+  void w.offsetWidth; w.classList.add("happy");
+  sparkles(4);
+}
+
+/* =================== ACTIES =================== */
+function act(what){
+  if(sleepMode && what!=="slaap"){ say("Sssst... ik slaap 😴"); return; }
+  switch(what){
+    case "voer":
+      if(S.honger>=98){ say("Ik zit al vol! 🍎"); break; }
+      S.honger=clamp(S.honger+26); S.fris=clamp(S.fris-4); S.blij=clamp(S.blij+5);
+      eatSound(); happy(); say(["Nom nom nom!","Lekker! 🍎","Meer, meer!","Mjam!"][Math.floor(Math.random()*4)]);
+      break;
+    case "speel":
+      if(S.energie<18){ say("Ik ben te moe... 😴"); beep(300,.1,"square",.1); break; }
+      openMinigame(); return;
+    case "aai":
+      S.blij=clamp(S.blij+16); S.energie=clamp(S.energie+3);
+      beep(820,.09); happy(); say(["Prrr... 🥰","Dat kietelt!","Hou me maar vast!","Jij bent lief!"][Math.floor(Math.random()*4)]);
+      break;
+    case "was":
+      if(S.fris>=98){ say("Ik ben al schoon! 🫧"); break; }
+      S.fris=clamp(S.fris+30); S.blij=clamp(S.blij+6); S.energie=clamp(S.energie-3);
+      beep(600,.07,"triangle"); setTimeout(()=>beep(760,.07,"triangle"),80);
+      sparkles(6); say("Spetter spetter! 🫧");
+      break;
+    case "slaap":
+      toggleSleep(); return;
+  }
+  updateStats(); save();
+}
+
+function toggleSleep(){
+  sleepMode=!sleepMode;
+  if(sleepMode){
+    say("Lekker slapen... 💤"); beep(420,.14,"sine",.1);
+    sleepingInterval=setInterval(()=>{
+      S.energie=clamp(S.energie+3.2); S.honger=clamp(S.honger-1.2); S.fris=clamp(S.fris-0.5);
+      updateStats(); save();
+      if(S.energie>=100){ toggleSleep(); say("Ik ben weer wakker! ⚡"); }
+    },900);
+  }else{
+    clearInterval(sleepingInterval); sleepingInterval=null;
+    say("Goedemorgen! ☀️"); beep(680,.09);
+  }
+  drawDragon();
+}
+
+/* =================== VLINDERSPEL =================== */
+let mg={t:0,score:0,timer:null,spawner:null};
+function openMinigame(){
+  const box=$("#minigame"); box.classList.add("on"); $("#mgEnd").classList.remove("on");
+  mg.time=15; mg.score=0;
+  $("#mgTime").textContent=mg.time; $("#mgScore").textContent="0 🦋";
+  box.querySelectorAll(".vlinder").forEach(v=>v.remove());
+  mg.timer=setInterval(()=>{
+    mg.time--; $("#mgTime").textContent=mg.time;
+    if(mg.time<=0) endMinigame();
+  },1000);
+  mg.spawner=setInterval(spawnVlinder,520);
+  spawnVlinder(); spawnVlinder();
+}
+function spawnVlinder(){
+  const box=$("#minigame");
+  if(!box.classList.contains("on")) return;
+  const v=document.createElement("div");
+  v.className="vlinder";
+  v.textContent=Math.random()<.75?"🦋":"🐝";
+  const w=box.clientWidth||400;
+  v.style.left=(8+Math.random()*(w-60))+"px";
+  v.style.top="-40px";
+  box.appendChild(v);
+  const dur=2400+Math.random()*1600;
+  const anim=v.animate([
+    {transform:"translateY(0) rotate(0deg)"},
+    {transform:`translateY(${(box.clientHeight||600)+80}px) rotate(${Math.random()*40-20}deg)`}
+  ],{duration:dur, easing:"linear"});
+  anim.onfinish=()=>v.remove();
+  v.addEventListener("pointerdown",ev=>{
+    ev.preventDefault();
+    mg.score++; $("#mgScore").textContent=mg.score+" 🦋";
+    beep(880+Math.random()*200,.06);
+    v.textContent="✨"; v.style.transition="transform .2s, opacity .2s";
+    v.style.transform="scale(1.8)"; v.style.opacity="0";
+    setTimeout(()=>v.remove(),200);
+  });
+}
+function endMinigame(){
+  clearInterval(mg.timer); clearInterval(mg.spawner);
+  $("#minigame").querySelectorAll(".vlinder").forEach(v=>v.remove());
+  // resultaat
+  const caught=mg.score;
+  S.blij=clamp(S.blij+caught*4+8);
+  S.energie=clamp(S.energie-12);
+  S.honger=clamp(S.honger-5);
+  S.hearts+=Math.max(1,Math.round(caught/2));
+  if(S.hearts>=DRAGONS.regenboog.unlock && !S.unlocked.regenboog){
+    S.unlocked.regenboog=true;
+    toast("🥚 Er is een ei uitgekomen! Regenboogje is er nu!");
+    beep(700,.1); setTimeout(()=>beep(900,.1),120); setTimeout(()=>beep(1200,.16),240);
+  }
+  updateStats(); save();
+  $("#mgTitle").textContent = caught>=8 ? "Super gedaan! 🎉" : (caught>=4?"Lekker bezig! 😄":"Volgende keer beter! 💪");
+  $("#mgResult").textContent = `${caught} vlinders gevangen — je draakje is blij! +${Math.max(1,Math.round(caught/2))} 💗`;
+  $("#mgEnd").classList.add("on");
+  happy();
+}
+
+/* =================== TIK =================== */
+function startTick(){
+  clearInterval(tickTimer);
+  tickTimer=setInterval(()=>{
+    if(sleepMode) return;
+    S.honger=clamp(S.honger-0.9);
+    S.blij=clamp(S.blij-0.7);
+    S.fris=clamp(S.fris-0.5);
+    updateStats(); save();
+    if(S.honger<18 && Math.random()<.07) say("Ik heb honger... 🍖");
+    else if(S.blij<18 && Math.random()<.06) say("Wil je met me spelen? 🦋");
+    else if(S.fris<18 && Math.random()<.06) say("Ik voel me vies... 🫧");
+  },5000);
+}
+
+/* =================== NAVIGATIE =================== */
+function showGame(){
+  $("#scStart").classList.remove("on");
+  $("#scGame").classList.add("on");
+  S.naam = ($("#nameInput").value||"").trim() || DRAGONS[S.dragon].name;
+  save();
+  renderPick();
+  drawDragon(); updateStats(); startTick();
+  setTimeout(()=>say(`Hoi! Ik ben ${S.naam} 🐉`),400);
+}
+function showStart(){
+  $("#scGame").classList.remove("on");
+  $("#scStart").classList.add("on");
+  renderPick(); elName.value=S.naam;
+  clearInterval(sleepingInterval); clearInterval(tickTimer);
+  sleepMode=false;
+}
+
+/* =================== EVENTS =================== */
+document.querySelectorAll(".act").forEach(b=>{
+  b.addEventListener("click",()=>act(b.dataset.act));
+});
+$("#btnStart").onclick=()=>{ beep(620,.08); showGame(); };
+$("#btnBack").onclick=()=>{ clearInterval(mg.timer); clearInterval(mg.spawner); $("#minigame").classList.remove("on"); showStart(); };
+$("#mgClose").onclick=()=>{
+  $("#minigame").classList.remove("on");
+  $("#mgEnd").classList.remove("on");
+};
+$("#btnSound").onclick=(e)=>{
+  S.sound=!S.sound; save();
+  e.target.textContent = S.sound?"🔊 Geluid aan":"🔇 Geluid uit";
+  if(S.sound) beep(700,.08);
+};
+$("#nameInput").addEventListener("keydown",e=>{ if(e.key==="Enter") showGame(); });
+
+/* =================== INIT =================== */
+load();
+elName.value = S.naam;
+$("#btnSound").textContent = S.sound?"🔊 Geluid aan":"🔇 Geluid uit";
+renderPick();
+if(!document.querySelector(".card.sel")) S.dragon="vlekje";
+</script>
+</body>
+</html>
